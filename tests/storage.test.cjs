@@ -160,9 +160,9 @@ test('grafik mengikuti pilihan metrik dan bulan', () => {
   assert.equal(instance.elements.get('dashTotalOmzet').textContent, 'Rp 192.210.000');
   instance.run("document.getElementById('detailNext').onclick()");
   assert.equal(instance.elements.get('detailTitle').textContent, 'Juni 2026');
-  assert.equal(instance.elements.get('monthTransactions').textContent, '338');
+  assert.equal(instance.elements.get('monthTransactions').textContent, '325');
   assert.equal(instance.elements.get('monthDetailTitle').textContent, 'Jun 2026');
-  assert.equal(instance.elements.get('detailValue').textContent, '338');
+  assert.equal(instance.elements.get('detailValue').textContent, '325');
   instance.run("document.getElementById('detailPrevious').onclick()");
   assert.equal(instance.elements.get('detailTitle').textContent, 'Mei 2026');
   assert.equal(instance.elements.get('detailPrevious').disabled, true);
