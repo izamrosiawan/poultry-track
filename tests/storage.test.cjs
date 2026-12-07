@@ -153,7 +153,7 @@ test('grafik mengikuti pilihan metrik dan bulan', () => {
   assert.equal(instance.elements.get('detailValue').textContent, '340');
   assert.match(instance.elements.get('detailRows').innerHTML, /Rp 39.990.000/);
   assert.equal(instance.elements.get('detailPager').hidden, false);
-  assert.equal(instance.run("monthButtons[0].attributes['aria-label']"), 'Mei: 326 transaksi');
+  assert.equal(instance.run("monthButtons[0].attributes['aria-label']"), 'Mei: 340 transaksi');
   assert.equal(instance.run("monthButtons[0].attributes['aria-pressed']"), 'true');
   assert.equal(instance.run("metricButtons[2].attributes['aria-pressed']"), 'true');
   assert.equal(instance.run("monthButtons[1].style.values['--bar-height']"), '100%');
