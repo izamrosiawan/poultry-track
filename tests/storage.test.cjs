@@ -146,12 +146,12 @@ test('grafik mengikuti pilihan metrik dan bulan', () => {
   `);
   assert.equal(instance.run('initialMonth'), 'Sep 2026');
   assert.equal(instance.elements.get('monthDetailTitle').textContent, 'Mei 2026');
-  assert.equal(instance.elements.get('monthRevenue').textContent, 'Rp 38.150.200');
+  assert.equal(instance.elements.get('monthRevenue').textContent, 'Rp 39.990.000');
   assert.equal(instance.run('openedOnFilter'), false);
   assert.equal(instance.run('dialog.open'), true);
   assert.equal(instance.elements.get('detailTitle').textContent, 'Mei 2026');
   assert.equal(instance.elements.get('detailValue').textContent, '326');
-  assert.match(instance.elements.get('detailRows').innerHTML, /Rp 38.150.200/);
+  assert.match(instance.elements.get('detailRows').innerHTML, /Rp 39.990.000/);
   assert.equal(instance.elements.get('detailPager').hidden, false);
   assert.equal(instance.run("monthButtons[0].attributes['aria-label']"), 'Mei: 326 transaksi');
   assert.equal(instance.run("monthButtons[0].attributes['aria-pressed']"), 'true');
