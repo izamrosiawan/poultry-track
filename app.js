@@ -1334,11 +1334,11 @@ function initResilience() {
 }
 
 const monthlySales = [
-  { month: 'Mei', name: 'Mei', omzet: 38150200, profit: 8624800, trx: 326, kg: 1184.2 },
-  { month: 'Jun', name: 'Juni', omzet: 39420500, profit: 8910400, trx: 338, kg: 1221.5 },
-  { month: 'Jul', name: 'Juli', omzet: 37840100, profit: 8528100, trx: 322, kg: 1172.8 },
-  { month: 'Agu', name: 'Agustus', omzet: 38890450, profit: 8775550, trx: 331, kg: 1205.4 },
-  { month: 'Sep', name: 'September', omzet: 37906800, profit: 8516786, trx: 321, kg: 1151.0 }
+  { month: 'Mei', name: 'Mei', omzet: 39990000, profit: 8290000, trx: 340, kg: 1235.0 },
+  { month: 'Jun', name: 'Juni', omzet: 38000000, profit: 7800000, trx: 325, kg: 1185.0 },
+  { month: 'Jul', name: 'Juli', omzet: 37900000, profit: 7800000, trx: 323, kg: 1175.0 },
+  { month: 'Agu', name: 'Agustus', omzet: 39700000, profit: 8200000, trx: 337, kg: 1215.0 },
+  { month: 'Sep', name: 'September', omzet: 36620000, profit: 7450000, trx: 313, kg: 1124.9 }
 ];
 
 const dashboardNumber = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
