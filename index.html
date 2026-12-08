@@ -1029,7 +1029,30 @@
     <section class="tab-pane" id="dashboard" aria-label="Dashboard">
       <div class="dashboard-container">
         <div class="dash-header-bar">
-          <h2>Ringkasan penjualan</h2>
+          <h2>Ringkasan Harian Lapak</h2>
+          <span class="tag-period">Operasional Hari Ini</span>
+        </div>
+
+        <dl class="dash-kpi-grid" style="margin-bottom: 16px;">
+          <div class="dash-kpi-card">
+            <dt>Uang Masuk Hari Ini</dt>
+            <dd id="dashTodayCashIn" class="font-numeric">Rp 0</dd>
+            <dd id="dashTodayCashBreakdown" class="dash-meta">Tunai Rp 0 | Setoran Rp 0</dd>
+          </div>
+          <div class="dash-kpi-card">
+            <dt>Tingkat Pelunasan Bon</dt>
+            <dd id="dashSettlementRate" class="font-numeric">0%</dd>
+            <dd id="dashAgingSummary" class="dash-meta">Lancar: 0 | Telat 1-7h: 0 | Macet &gt;7h: 0</dd>
+          </div>
+          <div class="dash-kpi-card">
+            <dt>Kontrol Susut &amp; Stok</dt>
+            <dd id="dashShrinkageStatus" class="font-numeric">Aman (2,50%)</dd>
+            <dd id="dashTodayStockLeft" class="dash-meta">Sisa stok: 0 kg</dd>
+          </div>
+        </dl>
+
+        <div class="dash-header-bar">
+          <h2>Ringkasan Penjualan (Data Excel)</h2>
           <span class="tag-period">1 Mei - 28 Sep 2026</span>
         </div>
 

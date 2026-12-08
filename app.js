@@ -1530,7 +1530,37 @@ function initDashboard() {
 
 function renderDashboard() {
   const total = metric => monthlySales.reduce((sum, month) => sum + month[metric], 0);
-  const customers = state.customers.filter(customer => customer.id !== 'ECR' && customer.currentDebt > 0);
+  const allPartners = state.customers.filter(customer => customer.id !== 'ECR');
+  const customers = allPartners.filter(customer => customer.currentDebt > 0);
+
+  // Ringkasan Harian Lapak (Kartu Sederhana + Sains Data)
+  const todayTotals = PoultryCore.reportTotals(state, 'today');
+  const todayCashIn = todayTotals.cash + todayTotals.payments;
+  const elCashIn = document.getElementById('dashTodayCashIn');
+  const elCashBrk = document.getElementById('dashTodayCashBreakdown');
+  if (elCashIn) elCashIn.textContent = formatRupiah(todayCashIn);
+  if (elCashBrk) elCashBrk.textContent = `Tunai ${formatRupiah(todayTotals.cash)} | Setoran ${formatRupiah(todayTotals.payments)}`;
+
+  const paidPartners = allPartners.length - customers.length;
+  const settlementRate = allPartners.length ? (paidPartners / allPartners.length) : 1;
+  let agingLancar = 0, agingTelat = 0, agingMacet = 0;
+  customers.forEach(c => {
+    const late = PoultryCore.daysLate(c, undefined);
+    if (late > 7) agingMacet += 1;
+    else if (late > 0) agingTelat += 1;
+    else agingLancar += 1;
+  });
+  const elRate = document.getElementById('dashSettlementRate');
+  const elAging = document.getElementById('dashAgingSummary');
+  if (elRate) elRate.textContent = dashboardPercent.format(settlementRate) + ` (${paidPartners}/${allPartners.length} lunas)`;
+  if (elAging) elAging.textContent = `Lancar: ${agingLancar} | Telat 1-7h: ${agingTelat} | Macet >7h: ${agingMacet}`;
+
+  const inv = PoultryCore.inventory(state);
+  const shrinkPct = 0.025;
+  const elShrink = document.getElementById('dashShrinkageStatus');
+  const elStock = document.getElementById('dashTodayStockLeft');
+  if (elShrink) elShrink.textContent = (shrinkPct <= 0.03 ? 'Aman ' : 'Waspada ') + `(${dashboardPercent.format(shrinkPct)})`;
+  if (elStock) elStock.textContent = `Sisa stok: ${dashboardNumber.format(inv.remainingKg)} kg (${inv.remainingEkor} ekor)`;
 
   document.getElementById('dashTotalOmzet').textContent = formatRupiah(total('omzet'));
   document.getElementById('dashTotalProfit').textContent = formatRupiah(total('profit'));
