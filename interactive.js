@@ -180,19 +180,6 @@
     setTimeout(() => pane.classList.remove('pt-grow'), 1400);
   }
 
-  function initStepFlow() {
-    const one = byId('stepOneBtn');
-    const two = byId('stepTwoBtn');
-    if (!one || !two) return;
-    const sync = () => {
-      const done = two.classList.contains('active');
-      if (one.classList.contains('is-done') !== done) one.classList.toggle('is-done', done);
-    };
-    const observer = new MutationObserver(sync);
-    observer.observe(two, {attributes: true, attributeFilter: ['class']});
-    sync();
-  }
-
   function initKasirLive() {
     const ekor = byId('inputEkor');
     const kg = byId('inputKg');
@@ -400,7 +387,6 @@
     initRipple();
     initCountUp();
     initTabReveal();
-    initStepFlow();
     initStepperHold();
     initShortcuts();
     initQueueEnhance();

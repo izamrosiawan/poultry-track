@@ -127,5 +127,41 @@
     return {ekor: balance('ekor'), kg: balance('kg')};
   }
 
-  return {parseNumber, parseCurrency, localDateKey, normalizePhone, daysLate, nextQueueStatus, normalizeState, reportTotals, inventory};
+  // Setoran melunasi saldo awal, disusul nota tertua (FIFO).
+  function debtLedger(customer, transactions, today = localDateKey()) {
+    const opening = customer.initialDebt || 0;
+    const entries = transactions.filter(t => t.customerId === customer.id &&
+      ['bon', 'cicilan_masuk'].includes(t.type) && t.date <= today)
+      .reverse().sort((a,b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    const lots = [{date:null, left:opening}];
+    let billed = 0, paid = 0, head = 0, unallocated = 0, lastPayment = null;
+    for (const t of entries) {
+      if (t.type === 'bon') {
+        billed += t.total;
+        lots.push({date:t.date,left:t.total});
+      } else {
+        paid += t.total;
+        lastPayment = t.date;
+        let remaining = t.total;
+        while (head < lots.length && remaining > 0) {
+          const used = Math.min(remaining,lots[head].left);
+          remaining -= used;
+          lots[head].left -= used;
+          if (!lots[head].left) head++;
+        }
+        unallocated += remaining;
+      }
+    }
+    const base = opening + billed;
+    const computed = base - paid;
+    const difference = customer.currentDebt - computed;
+    const oldest = lots.find(lot => lot.left > 0);
+    const age = !difference && !unallocated && oldest?.date ?
+      Math.floor((Date.parse(today)-Date.parse(oldest.date))/86400000) : null;
+    const outstandingSales = lots.slice(1).reduce((n,lot) => n + lot.left,0);
+    return {opening,billed,paid,base,computed,difference,age,lastPayment,unallocated,
+      outstandingSales,settledSales:billed-outstandingSales,entries:entries.reverse()};
+  }
+
+  return {debtLedger, parseNumber, parseCurrency, localDateKey, normalizePhone, daysLate, nextQueueStatus, normalizeState, reportTotals, inventory};
 });

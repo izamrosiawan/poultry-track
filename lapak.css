@@ -1,0 +1,94 @@
+.flow-heading {color:#362618;padding:8px 2px}
+.flow-heading h2,.ledger-head h2 {margin:4px 0;font-size:clamp(1.6rem,3vw,2.25rem);letter-spacing:-.04em;line-height:1.18}
+.flow-heading small,.ledger-head small {font-weight:650;font-size:.95rem}
+.running-total {display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:16px 20px;background:#fff1d7;color:#492f1b}.running-total strong {font-size:1.5rem}
+.stepper-btn,.preset-pill,.pay-select-btn,.quick-pill,.progress-step,.segment-btn,.btn-primary-action,.text-button,.cut-chip {min-height:48px}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible {outline:3px solid #236789;outline-offset:3px}
+.ledger {border:1px solid #d6c9b6;border-radius:20px;overflow:hidden;background:#fffdf8;color:#342719;margin:0 0 24px;box-shadow:0 8px 24px #432b1510}
+.ledger-head {background:#382517;color:#fff8e8;padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.ledger-head small {color:#edddc6}
+.ledger-head button,.ledger-pay {border:0;min-height:48px;border-radius:12px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}.ledger-head button {background:#fff4df;color:#3b291d}
+.ledger-metrics {background:#f5ebd8;display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:18px;padding:20px 24px}.ledger-metrics strong,.ledger-metrics span {display:block}.ledger-metrics strong {font-size:clamp(1.25rem,3vw,1.85rem)}
+.ledger-body {padding:22px}.ledger-body label {display:block;font-weight:700}.ledger-body select {min-height:48px;margin:6px 0 12px;max-width:100%;border:1px solid #988470;border-radius:10px;padding:8px 12px;background:white;color:#3a291f;font:inherit}
+.ledger-body summary {min-height:48px;cursor:pointer;align-content:center}.ledger-body .dash-disclosure {padding:6px 14px;border:1px solid #dfd4c4;border-radius:12px;background:white;margin:8px 0}
+.ledger-body dl div,.ledger-body li {display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eee4d7;padding:9px 0}.ledger-body dd {margin:0;text-align:right;font-weight:650}
+.ledger-body .dash-disclosure summary {font-size:1rem;gap:12px}.ledger-body ul {padding:0}.ledger-pay {background:#432919;color:white;margin:8px 0}
+.composition {border-top:1px solid #d6c9b6;margin-top:18px;padding:8px 0}.composition>summary {font-weight:700}.mix-layout {display:flex;align-items:center;gap:24px}.mix-layout dl {flex:1}.mix-layout dt i {display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px}
+.ledger-ring {display:block;width:94px;height:94px;border-radius:50%;position:relative}.ledger-ring:after {content:'';position:absolute;inset:21%;border-radius:50%;background:#fffdf8}
+.source-note,.composition p {font-size:.95rem;color:#55493d;line-height:1.55}
+@media(max-width:650px){.ledger-metrics {grid-template-columns:1fr 1fr;gap:12px;padding:16px}.ledger-metrics>div:first-child {grid-column:1/-1}.ledger-metrics>div:first-child strong {font-size:2rem}.ledger-body,.ledger-head {padding:16px}.ledger-body select,.ledger-pay {width:100%}.mix-layout {display:block}.ledger-ring {margin:auto}.ledger-body .dash-disclosure>summary {flex-wrap:wrap}.pay-select-btn,.preset-pill {font-size:1rem}.ledger-body {overflow-wrap:anywhere}}
+
+/* Alur ringkas: satu tindakan utama per tahap. */
+#btnNotifications {width:auto;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:1rem;font-weight:700}
+.flow-heading {grid-column:1/-1}.flow-heading h2 {scroll-margin-top:150px}
+.simple-more,.report-fold {border:1px solid #d9cebc;background:#fffdf8;border-radius:14px;padding:0 16px}
+.simple-more {margin-top:14px}.simple-more>summary,.report-fold>summary {cursor:pointer;padding:14px 0;min-height:48px;font-size:1rem;font-weight:700;color:#432c1a}
+.simple-more[open] {padding-bottom:14px}.report-fold {grid-column:1/-1}.report-fold[open] {padding-bottom:18px}
+.report-grid {display:grid;gap:16px}.price-report {padding:20px}.price-report h2 {font-size:1.25rem}.price-report table {border-collapse:collapse;width:100%;margin:12px 0;font-variant-numeric:tabular-nums}.price-report td,.price-report th {padding:10px 4px;text-align:right;border-bottom:1px solid #ded5c5}.price-report th:first-child {text-align:left}.price-report p {color:#54493c;line-height:1.55}
+.shop-tools {display:grid;gap:8px;margin-top:16px;border-top:1px solid #dbd0bf;padding-top:12px}.shop-tools button {min-height:48px}
+.cashier-step-actions .price-section {background:#fffdf8;padding:16px;border:1px solid #ded4c4;border-radius:14px;margin:0}
+.order-note label {display:block;margin:8px 0}.cashier-footer-bar .form-bottom-actions {justify-content:flex-start}
+@media(min-width:1024px){.report-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid>.dash-header-bar,.report-grid>.dash-kpi-grid,.report-grid>.trend-card {grid-column:1/-1}}
+
+/* Satu kolom input dan satu kolom ringkasan, tanpa grid kosong di dalam kartu. */
+#cashierStepOne {
+  --weigh-space: clamp(12px, 1.6vw, 22px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--weigh-space);
+}
+#cashierStepOne .flow-heading { padding: 0; }
+#cashierStepOne .cashier-measurements,
+#cashierStepOne .cashier-step-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--weigh-space);
+  min-width: 0;
+}
+#cashierStepOne .cashier-measurements > .surface-card {
+  grid-column: 1 / -1;
+  margin: 0;
+  height: auto;
+  padding: clamp(16px, 2vw, 26px);
+}
+#cashierStepOne .meta-label { font-size: 1.05rem; line-height: 1.4; }
+#cashierStepOne .badge-status-green { font-size: .75rem; }
+#cashierStepOne :is(.stepper-box,.weight-display-row,.pill-preset-grid) { width: 100%; max-width: none; }
+#cashierStepOne .stepper-btn { min-width: 48px; min-height: 48px; }
+#cashierStepOne .weight-val-wrap { min-width: 0; flex: 1; }
+#cashierStepOne .weight-val-wrap input { width: clamp(82px, 15vw, 145px); max-width: 70%; }
+#cashierStepOne .cashier-step-actions {
+  position: static;
+  padding: clamp(16px, 2vw, 26px);
+  background: #fffdf8;
+  border: 1px solid #dfd5c6;
+  border-radius: 18px;
+  box-shadow: 0 3px 16px #39241108;
+}
+#cashierStepOne .cashier-stock-panel {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #e4dccf;
+  padding: 0 0 16px;
+  background: transparent;
+}
+#cashierStockHeading { margin: 0; font-size: 1.1rem; }
+#cashierStepOne .cashier-stock-values { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 0; }
+#cashierStepOne .cashier-stock-values > div { display: block; padding: 10px 12px; border: 0; border-radius: 10px; background: #f3f0e9; }
+#cashierStepOne .cashier-stock-values dt { font-size: .88rem; color: #61574c; }
+#cashierStepOne .cashier-stock-values dd { margin: 3px 0 0; font-size: clamp(1rem,1.5vw,1.28rem); font-weight: 750; overflow-wrap:anywhere; }
+#cashierStepOne .cashier-stock-link { justify-self: start; min-height: 44px; padding: 6px 12px; border: 1px solid #cfc5b6; border-radius: 10px; background: white; color: #422d1d; }
+#cashierStepOne .price-section { margin: 0; padding: 0; background: transparent; border: 0; }
+#cashierStepOne .reference-price { padding: 0; margin: 8px 0 0; background: none; border: 0; }
+#cashierStepOne .price-value { display: flex; width: 100%; align-items: center; justify-content: space-between; background: white; border: 1px solid #bcb09f; border-radius: 10px; padding: 8px 14px; }
+#cashierStepOne .price-value:focus-within { outline: 2px solid #236789; }
+#cashierStepOne .price-value input { flex: 1; text-align: right; min-height: 32px; font-size: 1.32rem; }
+#cashierStepOne .running-total { padding: 14px 16px; border-radius: 10px; font-variant-numeric: tabular-nums; }
+#cashierStepOne #btnNextStep { width: 100%; max-width: none; margin: 0; min-height: 52px; }
+@media screen and (min-width: 1024px) {
+  #cashierStepOne { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  #cashierStepOne > .flow-heading { grid-column: 1 / -1; }
+}

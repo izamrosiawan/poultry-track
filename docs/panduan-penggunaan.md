@@ -1,3 +1,5 @@
+Pada tampilan ringkas, harga diisi saat menimbang. Pilihan berat cepat serta permintaan khusus dapat dibuka bila diperlukan. Cetak struk terakhir dan Kosongkan pesanan ada di Menu lapak. Analisis simulasi tersedia di Dashboard.
+
 # Panduan penggunaan PoultryTrack
 
 Versi revisi 2 November 2026.
@@ -25,7 +27,7 @@ Dataset CSV, data.json, dan notebook tidak otomatis menjadi sumber transaksi ope
 
 Status tampil di kartu cokelat pada semua menu. Sebelum pengguna memilih status secara manual, contoh jam buka mengikuti 07.00-18.00 WIB. Setelah diubah, status pilihan tersebut tersimpan.
 
-Untuk membuka atau menutup lapak, tekan ikon profil di kanan atas lalu gunakan tombol Buka Lapak atau Tutup Lapak. Menutup lapak menghentikan pencatatan penjualan dan setoran bon sampai dibuka kembali. Pencatatan pasokan tetap tersedia untuk persiapan stok.
+Untuk membuka atau menutup lapak, tekan Menu lapak di kanan atas lalu gunakan tombol Buka Lapak atau Tutup Lapak. Menutup lapak menghentikan pencatatan penjualan dan setoran bon sampai dibuka kembali. Pencatatan pasokan tetap tersedia untuk persiapan stok.
 
 Tombol Tutup Kasir pada Laporan menyimpan snapshot rekap hari ini dan menandai lapak tutup. Tombol itu tidak mengendalikan laci fisik atau menghapus transaksi. Buka Kembali dapat dipakai apabila perlu melanjutkan pencatatan.
 
@@ -37,8 +39,8 @@ Tombol Tutup Kasir pada Laporan menyimpan snapshot rekap hari ini dan menandai l
 2. Isi jumlah karkas dalam ekor. Tombol minus dan plus membantu mengubah jumlah.
 3. Isi bobot netto. Contoh yang diterima: 5,40 atau 5.40.
 4. Tombol berat cepat memasukkan bobot sesuai angka pada tombol, bukan menambah bobot sebelumnya.
-5. Tara mengatur bobot input menjadi 0,00. Isi bobot positif sebelum melanjutkan.
-6. Tekan Lanjut ke Opsi Potong & Transaksi.
+5. Nolkan mengatur bobot input menjadi 0,00. Isi bobot positif sebelum melanjutkan.
+6. Periksa harga per kilogram dan total sementara, lalu tekan Lanjut ke pembayaran.
 
 Jumlah harus bilangan bulat minimal satu. Bobot harus berupa angka positif. Bobot tetap diisi manual; label Input Manual menjelaskan bahwa aplikasi belum menerima data timbangan digital.
 
@@ -48,7 +50,7 @@ Jumlah harus bilangan bulat minimal satu. Bobot harus berupa angka positif. Bobo
 2. Untuk jumlah lain, isi kolom custom dengan bilangan bulat 1-100.
 3. Preset dan custom saling menggantikan; tidak dipakai bersamaan.
 4. Sesuaikan request bagian, pilihan kulit, dan catatan tambahan.
-5. Isi harga per kilogram. Contoh: 42.000 atau 42000.
+5. Jika harga perlu diganti, tekan Kembali ke timbangan.
 6. Periksa total tagihan.
 7. Pilih Tunai Lunas lalu Simpan Transaksi Kasir.
 

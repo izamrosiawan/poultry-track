@@ -4041,9 +4041,6 @@ body:has(.modal-backdrop.open), body:has(dialog[open]) { overflow: hidden; }
 }
 
 @media screen and (min-width: 1240px) {
-  .cashier-measurements {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 
   .cashier-measurements .stepper-box {
     gap: 8px;

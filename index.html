@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="interactive.css">
   <link rel="stylesheet" href="supply-panel.css">
+  <link rel="stylesheet" href="lapak.css">
 </head>
 <body>
   <!-- APP HEADER (Sticky)                            -->
@@ -22,11 +23,12 @@
         <span class="app-eyebrow">POULTRYTRACK</span>
         <h1 id="pageTitle">Kasir</h1>
       </div>
-      <button type="button" id="btnNotifications" class="profile-button" aria-label="Pengaturan Lapak &amp; Profil">
+      <button type="button" id="btnNotifications" class="profile-button" aria-label="Menu lapak">
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
         </svg>
+        <span>Menu lapak</span>
       </button>
     </div>
   </header>
@@ -228,24 +230,13 @@
     <section class="tab-pane active" id="kasir">
       <div class="screen-flow">
 
-        <!-- Step Progress Bar -->
-        <div class="cashier-progress" role="group" aria-label="Tahapan transaksi">
-          <button type="button" class="progress-step active" id="stepOneBtn" aria-current="step">
-            <span class="step-num">1</span>
-            <span class="step-text">Timbang &amp; Ekor</span>
-          </button>
-          <button type="button" class="progress-step" id="stepTwoBtn">
-            <span class="step-num">2</span>
-            <span class="step-text">Pembayaran</span>
-          </button>
-        </div>
-
         <p class="form-error" id="cashierError" role="alert" hidden></p>
 
         <!-- Step 1: Timbang & Ekor -->
         <div class="screen-flow cashier-step" id="cashierStepOne">
 
           <!-- Card Info Mitra (hanya saat Langganan aktif) -->
+          <div class="flow-heading"><small>Langkah 1 dari 2</small><h2 tabindex="-1">Timbang ayam</h2></div>
           <div class="cashier-measurements">
             <section class="surface-card partner-info" id="partnerInfoCard" hidden>
               <div class="partner-info-inner">
@@ -278,7 +269,7 @@
             <section class="surface-card quantity-card">
               <div class="card-meta-header">
                 <div>
-                  <label class="meta-label" for="inputEkor">Jumlah Karkas (Ekor)</label>
+                  <label class="meta-label" for="inputEkor">Jumlah ayam (ekor)</label>
                 </div>
                 <span class="quantity-icon">
                   <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -295,7 +286,7 @@
                 </button>
                 <div class="stepper-center">
                   <div class="stepper-display">
-                    <input type="number" id="inputEkor" value="3" min="1" step="1" aria-label="Jumlah karkas dalam ekor">
+                    <input type="number" id="inputEkor" value="1" min="1" step="1" aria-label="Jumlah karkas dalam ekor">
                     <span>Ekor</span>
                   </div>
                   <p>Estimasi ~1,8 kg / ekor</p>
@@ -315,7 +306,7 @@
                   <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 3h18M3 21h18M5 3c0 6 3 6 7 9-4 3-7 3-7 9M19 3c0 6-3 6-7 9 4 3 7 3 7 9M8 18h8"/>
                   </svg>
-                  Bobot Timbang Netto
+                  Berat bersih ayam
                 </label>
                 <span class="badge-status-green" title="Bobot diisi manual; belum terhubung ke timbangan digital">
                   <span class="status-dot"></span>Input Manual
@@ -323,22 +314,22 @@
               </div>
               <div class="weight-display-row">
                 <div class="weight-val-wrap">
-                  <input type="text" id="inputKg" value="5,40" inputmode="decimal" aria-label="Bobot netto dalam kilogram">
+                  <input type="text" id="inputKg" value="" placeholder="0,00" inputmode="decimal" aria-label="Bobot netto dalam kilogram">
                   <span class="weight-unit">Kg</span>
                 </div>
                 <button type="button" class="tara-button" id="btnTara" title="Kosongkan nilai timbangan netto">
                   <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>
                   </svg>
-                  <span>Tara</span>
+                  <span>Nolkan</span>
                 </button>
               </div>
-              <div class="pill-preset-grid">
+              <details class="simple-more"><summary>Pilih berat cepat</summary><div class="pill-preset-grid">
                 <button type="button" class="preset-pill qw-btn" data-kg="0.5">0,5 Kg</button>
                 <button type="button" class="preset-pill qw-btn" data-kg="1">1,0 Kg</button>
                 <button type="button" class="preset-pill qw-btn" data-kg="1.5">1,5 Kg</button>
                 <button type="button" class="preset-pill qw-btn" data-kg="2">2,0 Kg</button>
-              </div>
+              </div></details>
             </section>
           </div>
 
@@ -360,9 +351,23 @@
               </button>
             </aside>
 
+              <!-- Harga per Kg -->
+              <div class="price-section">
+                <div class="card-meta-header">
+                  <label for="inputPrice" class="meta-label">Harga jual per kg</label>
+
+                </div>
+                <div class="reference-price">
+                  <div class="price-value">
+                    <span class="curr-prefix">Rp</span>
+                    <input id="inputPrice" type="text" inputmode="numeric" value="42.000" aria-label="Harga per kilogram dalam rupiah">
+                  </div>
+                </div>
+              </div>
+            <div class="running-total"><span>Total sementara</span><strong id="weighTotal"></strong></div>
             <!-- Tombol Lanjut ke Step 2 -->
             <button type="button" class="btn-primary-action" id="btnNextStep">
-              <span>Lanjut</span>
+              <span>Lanjut ke pembayaran</span>
               <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14m-7-7 7 7-7 7"/>
               </svg>
@@ -372,6 +377,7 @@
 
         <!-- Step 2: Opsi Potong & Transaksi -->
         <div class="screen-flow cashier-step" id="cashierStepTwo" hidden>
+          <div class="flow-heading"><small>Langkah 2 dari 2</small><h2 tabindex="-1">Periksa pesanan dan bayar</h2></div>
           <section class="surface-card transaction-card">
 
             <!-- Potongan Ayam -->
@@ -398,8 +404,8 @@
               </div>
 
               <!-- Custom Potongan -->
-              <div class="custom-cut-fields">
-                <span class="mini-eyebrow">CUSTOM</span>
+              <details class="simple-more cut-extra"><summary>Permintaan khusus dan catatan</summary><div class="custom-cut-fields">
+                
                 <div class="custom-grid">
                   <label for="customCuts">
                     <span class="custom-field-label">Jumlah potong</span>
@@ -409,7 +415,7 @@
                     </div>
                   </label>
                   <label for="cutSize">
-                    <span class="custom-field-label">Request</span>
+                    <span class="custom-field-label">Permintaan bagian</span>
                     <select id="cutSize">
                       <option>Dada saja</option>
                       <option>Paha dada</option>
@@ -434,28 +440,11 @@
               </div>
 
               <!-- Catatan Tambahan -->
-              <details class="note-details">
-                <summary>Catatan (opsional)</summary>
+              <div class="order-note"><label for="inputNote">Catatan (opsional)</label>
                 <input id="inputNote" type="text" class="form-input" maxlength="250" aria-label="Catatan pesanan" placeholder="Catatan pesanan">
-              </details>
+              </div></details>
 
-              <!-- Harga per Kg -->
-              <div class="price-section">
-                <div class="card-meta-header">
-                  <label for="inputPrice" class="meta-label">Harga per Kg</label>
-                  <span class="price-update">Harga dapat diubah</span>
-                </div>
-                <div class="reference-price">
-                  <div class="ref-desc">
-                    <strong>Standar Pasar Pagi</strong>
-                    <span>Karkas basah segar</span>
-                  </div>
-                  <div class="price-value">
-                    <span class="curr-prefix">Rp</span>
-                    <input id="inputPrice" type="text" inputmode="numeric" value="42.000" aria-label="Harga per kilogram dalam rupiah">
-                  </div>
-                </div>
-              </div>
+
             </div>
 
             <aside class="cashier-payment-panel" aria-labelledby="cashierPaymentTitle">
@@ -494,17 +483,10 @@
                 <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5"/>
                 </svg>
-                <span>Simpan transaksi</span>
+                <span>Simpan penjualan tunai</span>
               </button>
 
-              <!-- Struk Printer Note -->
-              <button type="button" class="printer-note" id="btnPrintReceipt">
-                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-                  <path d="M6 14h12v8H6z"/>
-                </svg>
-                <span>Cetak struk terakhir</span>
-              </button>
+
             </aside>
 
           </section>
@@ -513,12 +495,11 @@
           <div class="cashier-footer-bar">
             <div class="stock-info-row">
               <span>Stok tercatat: <strong id="stockRemaining">0 Ekor</strong></span>
-              <button type="button" class="link-rekap" onclick="document.querySelector('[data-tab=\'buku-bon\']').click()">Buku Rekap</button>
             </div>
             <p class="stock-weight-hint">Saldo bobot: <strong id="stockWeight">0 Kg</strong></p>
             <div class="form-bottom-actions">
               <button class="text-button" type="button" id="btnBackStep">Kembali ke timbangan</button>
-              <button class="text-button muted" type="button" id="btnResetTrx">Kosongkan</button>
+
             </div>
           </div>
         </div>
@@ -1028,31 +1009,17 @@
 
     <section class="tab-pane" id="dashboard" aria-label="Dashboard">
       <div class="dashboard-container">
+        <section class="ledger" aria-labelledby="debtTitle">
+          <header class="ledger-head"><div><small id="ledgerDate"></small><h2 id="debtTitle">Piutang pelanggan</h2></div><button id="btnDashBon" type="button">Buka Buku Bon →</button></header>
+          <div id="ledgerMetrics" class="ledger-metrics"></div>
+          <div class="ledger-body"><label for="ledgerFilter">Tampilkan pelanggan</label>
+          <select id="ledgerFilter"><option value="active">Masih punya bon</option><option value="all">Semua dengan riwayat bon</option><option value="check">Perlu diperiksa</option></select>
+          <div id="dashPartnerList"></div>
+          <details class="composition"><summary>Komposisi penjualan perangkat</summary><div id="ledgerMix"></div></details></div>
+        </section>
+        <details class="report-fold"><summary>Analisis penjualan simulasi</summary><div class="report-grid">
         <div class="dash-header-bar">
-          <h2>Ringkasan Harian Lapak</h2>
-          <span class="tag-period">Operasional Hari Ini</span>
-        </div>
-
-        <dl class="dash-kpi-grid" style="margin-bottom: 16px;">
-          <div class="dash-kpi-card">
-            <dt>Uang Masuk Hari Ini</dt>
-            <dd id="dashTodayCashIn" class="font-numeric">Rp 0</dd>
-            <dd id="dashTodayCashBreakdown" class="dash-meta">Tunai Rp 0 | Setoran Rp 0</dd>
-          </div>
-          <div class="dash-kpi-card">
-            <dt>Tingkat Pelunasan Bon</dt>
-            <dd id="dashSettlementRate" class="font-numeric">0%</dd>
-            <dd id="dashAgingSummary" class="dash-meta">Lancar: 0 | Telat 1-7h: 0 | Macet &gt;7h: 0</dd>
-          </div>
-          <div class="dash-kpi-card">
-            <dt>Kontrol Susut &amp; Stok</dt>
-            <dd id="dashShrinkageStatus" class="font-numeric">Aman (2,50%)</dd>
-            <dd id="dashTodayStockLeft" class="dash-meta">Sisa stok: 0 kg</dd>
-          </div>
-        </dl>
-
-        <div class="dash-header-bar">
-          <h2>Ringkasan Penjualan (Data Excel)</h2>
+          <h2>Ringkasan penjualan simulasi</h2>
           <span class="tag-period">1 Mei - 28 Sep 2026</span>
         </div>
 
@@ -1092,6 +1059,7 @@
               <button type="button" data-metric="trx" aria-pressed="false">Transaksi</button>
             </div>
           </div>
+          <p class="source-note">Angka bulanan merupakan ringkasan simulasi bawaan. Harga pada penjualan baru berasal dari input kasir dan harga beli dari input pasokan. Referensi harga pasar harian belum terdokumentasi.</p>
           <div id="monthlyChart" class="monthly-chart" role="group" aria-label="Pilih bulan"></div>
           <div class="month-detail" aria-live="polite">
             <h3 id="monthDetailTitle"></h3>
@@ -1104,6 +1072,7 @@
           </div>
         </section>
 
+        <section class="surface-card price-report"><h2>Harga rata-rata bulanan</h2><table><thead><tr><th>Bulan</th><th>Beli (Rp/kg)</th><th>Jual (Rp/kg)</th></tr></thead><tbody><tr><th scope="row">Mei</th><td>24.774</td><td>31.848</td></tr><tr><th scope="row">Juni</th><td>24.700</td><td>31.662</td></tr><tr><th scope="row">Juli</th><td>25.145</td><td>32.238</td></tr><tr><th scope="row">Agustus</th><td>25.194</td><td>32.278</td></tr><tr><th scope="row">September</th><td>25.661</td><td>32.873</td></tr></tbody></table><p>Sumber: dataset.xlsx, lembar Transaksi_Operasional_Lapak, 1 Mei–28 September 2026. Untuk setiap bulan, jumlah Harga_Per_Kg dibagi jumlah baris pada kelompok pasokan atau penjualan. Setiap baris berbobot sama. Data simulasi mencakup 151 pasokan dan 1.638 penjualan.</p></section>
         <section class="surface-card dash-section" aria-labelledby="mixTitle">
           <div class="dash-section-head">
             <h2 id="mixTitle">Jenis potongan</h2>
@@ -1111,18 +1080,14 @@
           <div class="dash-disclosure-list" id="cutMixContainer"></div>
         </section>
 
-        <section class="surface-card dash-section" aria-labelledby="debtTitle">
-          <div class="dash-section-head">
-            <h2 id="debtTitle">Piutang mitra</h2>
-            <button class="dash-link" type="button" id="btnDashBon">Buka Buku Bon <span aria-hidden="true">→</span></button>
-          </div>
-          <div class="dash-disclosure-list" id="dashPartnerList"></div>
-        </section>
 
+
+        </div></details>
+        <details class="report-fold"><summary>Kinerja proyek</summary>
         <section class="surface-card dash-section project-card" aria-labelledby="projectTitle">
-          <div class="dash-section-head"><h2 id="projectTitle">Kinerja proyek</h2></div>
+          <h2 id="projectTitle" class="sr-only">Indikator proyek</h2>
           <div id="projectMetrics" class="project-metrics"></div>
-        </section>
+        </section></details>
       </div>
     </section>
 
@@ -1214,6 +1179,15 @@
       <button type="button" class="modal-close-btn" data-close-dialog="lapakModal" aria-label="Tutup">&times;</button>
     </div>
     <button type="button" class="btn-primary-action mt-3" id="btnToggleLapak">Buka Lapak</button>
+    <div class="shop-tools">              <!-- Struk Printer Note -->
+              <button type="button" class="printer-note" id="btnPrintReceipt">
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                  <path d="M6 14h12v8H6z"/>
+                </svg>
+                <span>Cetak struk terakhir</span>
+              </button>
+              <button class="text-button muted" type="button" id="btnResetTrx">Kosongkan pesanan</button></div>
   </dialog>
   <!-- MODAL 4: COCOKKAN UANG FISIK                   -->
   <dialog class="customer-modal" id="cashModal" aria-labelledby="cashModalTitle">

@@ -302,6 +302,7 @@ function initKasir() {
     const subtotal = Math.max(0, Math.round(kg * price));
     quickPrices.forEach(b => b.classList.toggle('active-pill', Number(b.dataset.price) === price));
     quickWeights.forEach(b => b.classList.toggle('active-pill', Number(b.dataset.kg) === kg));
+    document.getElementById("weighTotal").textContent = formatRupiah(subtotal);
     if (subtotalDisplay) {
       subtotalDisplay.innerText = formatRupiah(subtotal);
     }
@@ -313,6 +314,7 @@ function initKasir() {
 
   function selectPaymentType(type) {
     selectedPaymentType = type;
+    btnSubmitTrx.querySelector('span').textContent = type === 'bon' ? 'Simpan penjualan bon' : 'Simpan penjualan tunai';
     payTypeBtns.forEach(b => {
       b.classList.toggle('active', b.dataset.pay === type);
       b.setAttribute('aria-pressed', String(b.dataset.pay === type));
@@ -336,6 +338,8 @@ function initKasir() {
   if (btnResetTrx) {
     btnResetTrx.addEventListener('click', () => {
       playTouchSound();
+      document.getElementById('lapakModal').close();
+      document.querySelector('.cut-extra').open = false;
       if (ekorInput) ekorInput.value = 1;
       if (kgInput) kgInput.value = '';
       const noteInput = document.getElementById('inputNote');
@@ -366,7 +370,7 @@ function initKasir() {
       playTouchSound(1000, 0.08);
 
       if (!isLapakOpen()) {
-        setError('cashierError', 'Lapak sedang tutup. Buka lapak melalui ikon profil sebelum menyimpan transaksi.');
+        setError('cashierError', 'Lapak sedang tutup. Buka lapak melalui Menu lapak sebelum menyimpan transaksi.');
         return;
       }
 
@@ -570,7 +574,7 @@ function initBonFilters() {
 }
 
 window.openPaymentModal = function(customerId) {
-  if (!isLapakOpen()) { showToast('Buka lapak melalui ikon profil sebelum menerima setoran.'); return; }
+  if (!isLapakOpen()) { showToast('Buka lapak melalui Menu lapak sebelum menerima setoran.'); return; }
   playTouchSound(700);
   const cust = state.customers.find(c => c.id === customerId);
   if (!cust) return;
@@ -674,6 +678,7 @@ function initModal() {
 
       state.transactions.unshift(newTrx);
       if (!saveState()) return;
+      renderDashboard();
       brieflyDisable(btnConfirm);
       closeModal();
       renderBukuBon();
@@ -959,6 +964,13 @@ function validateFirstStep() {
     setError('cashierError', 'Isi jumlah ekor dan berat timbangan yang valid terlebih dahulu.');
     return false;
   }
+  const priceInput = document.getElementById('inputPrice');
+  const price = parseCurrency(priceInput.value);
+  if (!Number.isSafeInteger(price) || price <= 0 || !Number.isSafeInteger(Math.round(kg * price)) || Math.round(kg * price) <= 0) {
+    setError('cashierError', 'Isi harga per kilogram agar total penjualan bisa dihitung.');
+    priceInput.focus();
+    return false;
+  }
   if (selectedCustomerType === 'langganan' && !document.getElementById('customerSelect').value) {
     setError('cashierError', 'Pilih mitra langganan sebelum melanjutkan.');
     document.getElementById('customerSelect').focus();
@@ -972,12 +984,10 @@ function showCashierStep(step) {
   if (step === 2 && !validateFirstStep()) return;
   document.getElementById('cashierStepOne').hidden = step !== 1;
   document.getElementById('cashierStepTwo').hidden = step !== 2;
-  [1, 2].forEach(n => {
-    const button = document.getElementById(n === 1 ? 'stepOneBtn' : 'stepTwoBtn');
-    button.classList.toggle('active', n === step);
-    if (n === step) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
-  });
-  document.querySelector('.cashier-progress').scrollIntoView({behavior: 'smooth', block: 'start'});
+  const heading = document.querySelector((step === 1 ? '#cashierStepOne' : '#cashierStepTwo') + ' .flow-heading h2');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start'});
+
 }
 
 let queueFilter = 'active';
@@ -1019,8 +1029,6 @@ function initRedesign() {
   document.querySelectorAll('.cust-type-btn').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('active'))));
   document.querySelectorAll('.pay-type-btn').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('active'))));
   document.getElementById('btnNextStep').onclick = () => showCashierStep(2);
-  document.getElementById('stepTwoBtn').onclick = () => showCashierStep(2);
-  document.getElementById('stepOneBtn').onclick = () => showCashierStep(1);
   document.getElementById('btnBackStep').onclick = () => showCashierStep(1);
   document.getElementById('btnShowAllBon').onclick = () => {
     const button = document.getElementById('btnShowAllBon');
@@ -1222,7 +1230,10 @@ function initFigmaDetails() {
   });
   document.getElementById('btnPrintBon').onclick = printBonReport;
   document.getElementById('btnBonRekap').onclick = printBonReport;
-  document.getElementById('btnPrintReceipt').onclick = printLatestReceipt;
+  document.getElementById('btnPrintReceipt').onclick = () => {
+    document.getElementById('lapakModal').close();
+    printLatestReceipt();
+  };
   document.getElementById('btnToggleLapak').onclick = () => {
     state.lapakOpen = !isLapakOpen();
     if (!saveState()) return;
@@ -1334,11 +1345,11 @@ function initResilience() {
 }
 
 const monthlySales = [
-  { month: 'Mei', name: 'Mei', omzet: 39990000, profit: 8290000, trx: 340, kg: 1235.0 },
-  { month: 'Jun', name: 'Juni', omzet: 38000000, profit: 7800000, trx: 325, kg: 1185.0 },
-  { month: 'Jul', name: 'Juli', omzet: 37900000, profit: 7800000, trx: 323, kg: 1175.0 },
-  { month: 'Agu', name: 'Agustus', omzet: 39700000, profit: 8200000, trx: 337, kg: 1215.0 },
-  { month: 'Sep', name: 'September', omzet: 36620000, profit: 7450000, trx: 313, kg: 1124.9 }
+  { month: 'Mei', name: 'Mei', omzet: 38150200, profit: 8624800, trx: 326, kg: 1184.2 },
+  { month: 'Jun', name: 'Juni', omzet: 39420500, profit: 8910400, trx: 338, kg: 1221.5 },
+  { month: 'Jul', name: 'Juli', omzet: 37840100, profit: 8528100, trx: 322, kg: 1172.8 },
+  { month: 'Agu', name: 'Agustus', omzet: 38890450, profit: 8775550, trx: 331, kg: 1205.4 },
+  { month: 'Sep', name: 'September', omzet: 37906800, profit: 8516786, trx: 321, kg: 1151.0 }
 ];
 
 const dashboardNumber = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
@@ -1461,6 +1472,11 @@ function updateMonthlyChart(metric, selectedMonth) {
 }
 
 function initDashboard() {
+  document.getElementById('ledgerFilter').onchange = renderPartnerDebtDashboard;
+  document.getElementById('dashPartnerList').onclick = event => {
+    const button = event.target.closest('[data-ledger-pay]');
+    if (button) openPaymentModal(button.dataset.ledgerPay);
+  };
   const chart = document.getElementById('monthlyChart');
   const controls = document.getElementById('chartMetrics');
   let metric = 'omzet';
@@ -1530,37 +1546,7 @@ function initDashboard() {
 
 function renderDashboard() {
   const total = metric => monthlySales.reduce((sum, month) => sum + month[metric], 0);
-  const allPartners = state.customers.filter(customer => customer.id !== 'ECR');
-  const customers = allPartners.filter(customer => customer.currentDebt > 0);
-
-  // Ringkasan Harian Lapak (Kartu Sederhana + Sains Data)
-  const todayTotals = PoultryCore.reportTotals(state, 'today');
-  const todayCashIn = todayTotals.cash + todayTotals.payments;
-  const elCashIn = document.getElementById('dashTodayCashIn');
-  const elCashBrk = document.getElementById('dashTodayCashBreakdown');
-  if (elCashIn) elCashIn.textContent = formatRupiah(todayCashIn);
-  if (elCashBrk) elCashBrk.textContent = `Tunai ${formatRupiah(todayTotals.cash)} | Setoran ${formatRupiah(todayTotals.payments)}`;
-
-  const paidPartners = allPartners.length - customers.length;
-  const settlementRate = allPartners.length ? (paidPartners / allPartners.length) : 1;
-  let agingLancar = 0, agingTelat = 0, agingMacet = 0;
-  customers.forEach(c => {
-    const late = PoultryCore.daysLate(c, undefined);
-    if (late > 7) agingMacet += 1;
-    else if (late > 0) agingTelat += 1;
-    else agingLancar += 1;
-  });
-  const elRate = document.getElementById('dashSettlementRate');
-  const elAging = document.getElementById('dashAgingSummary');
-  if (elRate) elRate.textContent = dashboardPercent.format(settlementRate) + ` (${paidPartners}/${allPartners.length} lunas)`;
-  if (elAging) elAging.textContent = `Lancar: ${agingLancar} | Telat 1-7h: ${agingTelat} | Macet >7h: ${agingMacet}`;
-
-  const inv = PoultryCore.inventory(state);
-  const shrinkPct = 0.025;
-  const elShrink = document.getElementById('dashShrinkageStatus');
-  const elStock = document.getElementById('dashTodayStockLeft');
-  if (elShrink) elShrink.textContent = (shrinkPct <= 0.03 ? 'Aman ' : 'Waspada ') + `(${dashboardPercent.format(shrinkPct)})`;
-  if (elStock) elStock.textContent = `Sisa stok: ${dashboardNumber.format(inv.remainingKg)} kg (${inv.remainingEkor} ekor)`;
+  const customers = state.customers.filter(customer => customer.id !== 'ECR' && customer.currentDebt > 0);
 
   document.getElementById('dashTotalOmzet').textContent = formatRupiah(total('omzet'));
   document.getElementById('dashTotalProfit').textContent = formatRupiah(total('profit'));
@@ -1573,7 +1559,7 @@ function renderDashboard() {
     customers.reduce((sum, customer) => sum + customer.currentDebt, 0)
   );
   document.getElementById('dashDebtorCount').textContent = customers.length + ' mitra';
-  renderPartnerDebtDashboard(customers);
+  renderPartnerDebtDashboard();
 }
 
 function renderCutMixDistribution() {
@@ -1595,30 +1581,49 @@ function renderCutMixDistribution() {
   `).join('');
 }
 
-function renderPartnerDebtDashboard(customers) {
-  const list = document.getElementById('dashPartnerList');
-  const sorted = [...customers].sort((a, b) => b.currentDebt - a.currentDebt);
-  if (!sorted.length) {
-    list.textContent = 'Tidak ada piutang aktif.';
-    return;
-  }
+function ledgerDateLabel(date) {
+  return new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date));
+}
 
-  const row = customer => {
-    const late = PoultryCore.daysLate(customer, state.debtAsOf);
-    const status = late > 0 ? 'Terlambat ' + late + ' hari' : 'Berjalan';
-    return `
-      <details class="dash-disclosure">
-        <summary><span>${escapeHtml(customer.name)}</span><strong>${formatRupiah(customer.currentDebt)}</strong></summary>
-        <dl>
-          <div><dt>Plafon</dt><dd>${formatRupiah(customer.plafon || 0)}</dd></div>
-          <div><dt>Status</dt><dd>${status}</dd></div>
-        </dl>
-      </details>`;
-  };
-  const extra = sorted.slice(3);
-  list.innerHTML = sorted.slice(0, 3).map(row).join('') + (extra.length ? `
-    <details class="dash-disclosure dash-more">
-      <summary><span>${extra.length} mitra lainnya</span></summary>
-      <div class="dash-disclosure-list">${extra.map(row).join('')}</div>
-    </details>` : '');
+function renderPartnerDebtDashboard() {
+  const today = localDateKey();
+  const rows = state.customers.filter(c => c.id !== 'ECR')
+    .map(c => ({c,b:PoultryCore.debtLedger(c,state.transactions,today)}))
+    .sort((left,right) => right.c.currentDebt-left.c.currentDebt);
+  const sum = key => rows.reduce((n,row) => n+row.b[key],0);
+  const checks = rows.filter(({b}) => b.difference || b.unallocated).length;
+  const percent = (a,b) => b ? dashboardPercent.format(a/b) : '—';
+  const metric = (key,value) => '<div><span>'+key+'</span><strong>'+value+'</strong></div>';
+  const line = (key,value) => '<div><dt>'+key+'</dt><dd>'+value+'</dd></div>';
+  document.getElementById('ledgerDate').textContent = 'Buku pada perangkat ini · per '+ledgerDateLabel(today);
+  document.getElementById('ledgerMetrics').innerHTML =
+    metric('Sisa bon tercatat',formatRupiah(rows.reduce((n,r) => n+r.c.currentDebt,0)))+
+    metric('Pelunasan dari total tagihan',percent(sum('paid'),sum('base')))+metric('Perlu diperiksa', checks+' mitra');
+  const filter = document.getElementById('ledgerFilter').value || 'active';
+  const visible = rows.filter(({c,b}) => filter === 'check' ? b.difference || b.unallocated :
+    c.currentDebt || (filter === 'all' && (b.opening || b.entries.length)));
+  document.getElementById('dashPartnerList').innerHTML = visible.map(({c,b}) => {
+    const age = b.difference || b.unallocated ? 'Periksa catatan' : !c.currentDebt ? 'Sudah lunas' :
+      b.age === null ? 'Tanggal awal belum tercatat' : b.age+' hari';
+    const history = b.entries.map(t => '<li><span>'+ledgerDateLabel(t.date)+' · '+(t.type === 'bon' ? 'Bon baru' : 'Setoran')+'</span><strong>'+formatRupiah(t.total)+'</strong></li>').join('');
+    return '<details class="dash-disclosure"><summary><span>'+escapeHtml(c.name)+'</span><strong>'+formatRupiah(c.currentDebt)+'</strong></summary><dl>'+
+      line('Umur bon tertua tersisa',age)+line('Pembayaran terakhir',b.lastPayment ? ledgerDateLabel(b.lastPayment) : 'Belum tercatat')+
+      line('Saldo awal + bon baru',formatRupiah(b.opening)+' + '+formatRupiah(b.billed))+line('Total setoran',formatRupiah(b.paid))+
+      line('Pelunasan dari '+formatRupiah(b.base),percent(b.paid,b.base))+line('Saldo hasil hitung',formatRupiah(b.computed))+
+      line('Selisih buku − hasil hitung',formatRupiah(b.difference))+(b.unallocated ? line('Setoran belum teralokasi',formatRupiah(b.unallocated)) : '')+
+      line('Plafon bon',formatRupiah(c.plafon || 0))+'</dl><details><summary>Riwayat bon dan setoran ('+b.entries.length+')</summary><ul>'+
+      (history || '<li>Belum ada transaksi bertanggal.</li>')+'</ul></details>'+
+      (c.currentDebt ? '<button class="ledger-pay" data-ledger-pay="'+escapeHtml(c.id)+'">Catat pembayaran</button>' : '')+'</details>';
+  }).join('') || '<p>Tidak ada pelanggan dalam pilihan ini.</p>';
+  const cash = state.transactions.filter(t => t.type === 'tunai' && t.date <= today).reduce((n,t)=>n+t.total,0);
+  const total = cash+sum('billed');
+  const values = [cash,sum('settledSales'),sum('outstandingSales')];
+  const labels = ['Penjualan tunai','Bagian bon terbayar','Bagian bon tersisa'];
+  const colors = ['#496758','#b47a36','#683021'];
+  const first = total ? cash*100/total : 0;
+  const second = total ? (cash+values[1])*100/total : 0;
+  const fill = total ? 'conic-gradient('+colors[0]+' 0 '+first+'%, '+colors[1]+' 0 '+second+'%, '+colors[2]+' 0)' : '#ddd';
+  document.getElementById('ledgerMix').innerHTML = '<div class="mix-layout"><i class="ledger-ring" aria-hidden="true" style="background:'+fill+'"></i><dl>'+
+    values.map((v,i)=>line('<i style="background:'+colors[i]+'"></i>'+labels[i],formatRupiah(v)+' · '+percent(v,total))).join('')+
+    '</dl></div><p>Total penjualan perangkat '+formatRupiah(total)+'. Setoran melunasi saldo awal dahulu, lalu bon tertua. Tingkat pelunasan membagi total setoran dengan saldo awal ditambah bon baru. Diagram hanya mencakup penjualan tercatat.</p>';
 }
