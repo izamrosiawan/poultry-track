@@ -207,3 +207,7 @@ Reset data memerlukan konfirmasi pengguna dan mengembalikan seluruh catatan loka
 | Tidak ada keluaran printer | Pilih printer pada dialog browser. Tidak ada koneksi Bluetooth otomatis dalam aplikasi. |
 
 Belum tersedia akun pengguna, backend, sinkronisasi antarperangkat, autentikasi kasir, koneksi timbangan, koneksi Bluetooth langsung, retur barang, atau perubahan transaksi lama. Dokumen ini menjelaskan kemampuan yang sudah diimplementasikan; fitur perangkat tersebut memerlukan pengembangan dan pengujian tersendiri.
+
+
+## Tambahan revisi 11 Desember 2026
+Dashboard memuat aging sejak tanggal nota (0–30, 31–60, 61–90, >90 hari, dan saldo awal tanpa tanggal), rincian tanggal lunas, lama pelunasan, rekonsiliasi dan komposisi penjualan. Saldo awal tidak dianggap omzet. Demo baru Rp3.823.300; penyimpanan lama tidak diubah otomatis. Ekspor backup sebelum reset. Gunakan notebook revisi dan dokumentasi sumber data untuk laporan.

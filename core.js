@@ -71,6 +71,8 @@
       if (customer.dueDate != null && (typeof customer.dueDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(customer.dueDate) || !Number.isFinite(Date.parse(customer.dueDate)))) throw new Error('Tanggal tempo tidak valid.');
     }
     if (new Set(state.customers.map(c => c.id)).size !== state.customers.length) throw new Error('Kode mitra duplikat.');
+    const transactionIds = state.transactions.map(t => t.id);
+    if (transactionIds.some(id => typeof id !== 'string' || !id) || new Set(transactionIds).size !== transactionIds.length) throw new Error('ID transaksi kosong atau duplikat; periksa cadangan sebelum memulihkan.');
     for (const key of ['openingCash', 'cashCounts']) {
       if (state[key] == null) continue;
       if (typeof state[key] !== 'object' || Array.isArray(state[key])) throw new Error('Format saldo kas tidak valid.');
@@ -127,18 +129,22 @@
     return {ekor: balance('ekor'), kg: balance('kg')};
   }
 
+  // ID yang sama hanya dapat dicatat sekali; pemeriksaan sebelum perubahan saldo.
+  function hasTransaction(state, id) {
+    return state.transactions.some(t => t.id === id);
+  }
   // Setoran melunasi saldo awal, disusul nota tertua (FIFO).
   function debtLedger(customer, transactions, today = localDateKey()) {
     const opening = customer.initialDebt || 0;
     const entries = transactions.filter(t => t.customerId === customer.id &&
       ['bon', 'cicilan_masuk'].includes(t.type) && t.date <= today)
       .reverse().sort((a,b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
-    const lots = [{date:null, left:opening}];
+    const lots = [{date:null, left:opening, total:opening}];
     let billed = 0, paid = 0, head = 0, unallocated = 0, lastPayment = null;
     for (const t of entries) {
       if (t.type === 'bon') {
         billed += t.total;
-        lots.push({date:t.date,left:t.total});
+        lots.push({id:t.id,date:t.date,left:t.total,total:t.total, paidDate:null});
       } else {
         paid += t.total;
         lastPayment = t.date;
@@ -147,7 +153,7 @@
           const used = Math.min(remaining,lots[head].left);
           remaining -= used;
           lots[head].left -= used;
-          if (!lots[head].left) head++;
+          if (!lots[head].left) { if (lots[head].date) lots[head].paidDate = t.date; head++; }
         }
         unallocated += remaining;
       }
@@ -159,9 +165,14 @@
     const age = !difference && !unallocated && oldest?.date ?
       Math.floor((Date.parse(today)-Date.parse(oldest.date))/86400000) : null;
     const outstandingSales = lots.slice(1).reduce((n,lot) => n + lot.left,0);
-    return {opening,billed,paid,base,computed,difference,age,lastPayment,unallocated,
+    const aging = {'0–30':0,'31–60':0,'61–90':0,'>90':0,'Tanpa tanggal':0};
+    const invoices = lots.slice(1).map(lot => ({...lot, ageDays: Math.max(0, Math.floor((Date.parse(today)-Date.parse(lot.date))/86400000)), settlementDays:lot.paidDate ? Math.floor((Date.parse(lot.paidDate)-Date.parse(lot.date))/86400000) : null}));
+    aging['Tanpa tanggal'] = lots[0].left;
+    for (const lot of invoices) if (lot.left > 0) aging[lot.ageDays <= 30 ? '0–30' : lot.ageDays <= 60 ? '31–60' : lot.ageDays <= 90 ? '61–90' : '>90'] += lot.left;
+    const allocated = paid - unallocated;
+    return {opening,billed,paid,allocated,base,computed,difference,age,lastPayment,unallocated,aging,invoices,
       outstandingSales,settledSales:billed-outstandingSales,entries:entries.reverse()};
   }
 
-  return {debtLedger, parseNumber, parseCurrency, localDateKey, normalizePhone, daysLate, nextQueueStatus, normalizeState, reportTotals, inventory};
+  return {debtLedger, hasTransaction, parseNumber, parseCurrency, localDateKey, normalizePhone, daysLate, nextQueueStatus, normalizeState, reportTotals, inventory};
 });

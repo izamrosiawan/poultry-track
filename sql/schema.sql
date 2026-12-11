@@ -8,8 +8,7 @@ DROP TABLE IF EXISTS poultry_transactions;
 CREATE TABLE poultry_transactions (
     transaction_id VARCHAR(32) PRIMARY KEY,
     date DATE NOT NULL,
-    time VARCHAR(8) NOT NULL,
-    customer_name VARCHAR(128) NOT NULL,
+    customer_code VARCHAR(128) NOT NULL,
     customer_type VARCHAR(32) NOT NULL,
     cut_type VARCHAR(64) NOT NULL,
     chickens_count INTEGER NOT NULL CHECK (chickens_count > 0),
@@ -27,6 +26,6 @@ CREATE TABLE poultry_transactions (
 
 -- Indeks performa untuk analitik agregasi cepat
 CREATE INDEX idx_poultry_tx_date ON poultry_transactions (date);
-CREATE INDEX idx_poultry_tx_customer ON poultry_transactions (customer_name);
+CREATE INDEX idx_poultry_tx_customer ON poultry_transactions (customer_code);
 CREATE INDEX idx_poultry_tx_payment_status ON poultry_transactions (payment_status);
 CREATE INDEX idx_poultry_tx_cut_type ON poultry_transactions (cut_type);

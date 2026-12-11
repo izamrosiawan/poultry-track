@@ -4064,3 +4064,10 @@ body:has(.modal-backdrop.open), body:has(dialog[open]) { overflow: hidden; }
     padding-inline: 10px;
   }
 }
+
+/* Revisi Ade: ringkasan aging menggunakan label dan nilai, bukan warna saja. */
+#ledgerAging h3 { font-size: 1rem; margin: 0 0 6px; }
+#ledgerAging p { font-size: .8rem; margin: 0 0 8px; }
+#ledgerAging dl { margin: 0; }
+#ledgerAging dl > div { display:flex; gap: 12px; justify-content:space-between; padding:5px 0; border-bottom:1px solid #e8e1d9; }
+#ledgerAging dd { margin:0; font-weight:700; white-space:nowrap; }

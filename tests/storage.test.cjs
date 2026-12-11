@@ -146,23 +146,23 @@ test('grafik mengikuti pilihan metrik dan bulan', () => {
   `);
   assert.equal(instance.run('initialMonth'), 'Sep 2026');
   assert.equal(instance.elements.get('monthDetailTitle').textContent, 'Mei 2026');
-  assert.equal(instance.elements.get('monthRevenue').textContent, 'Rp 38.150.200');
+  assert.equal(instance.elements.get('monthRevenue').textContent, 'Rp 39.990.500');
   assert.equal(instance.run('openedOnFilter'), false);
   assert.equal(instance.run('dialog.open'), true);
   assert.equal(instance.elements.get('detailTitle').textContent, 'Mei 2026');
-  assert.equal(instance.elements.get('detailValue').textContent, '326');
-  assert.match(instance.elements.get('detailRows').innerHTML, /Rp 38.150.200/);
+  assert.equal(instance.elements.get('detailValue').textContent, '343');
+  assert.match(instance.elements.get('detailRows').innerHTML, /Rp 39.990.500/);
   assert.equal(instance.elements.get('detailPager').hidden, false);
-  assert.equal(instance.run("monthButtons[0].attributes['aria-label']"), 'Mei: 326 transaksi');
+  assert.equal(instance.run("monthButtons[0].attributes['aria-label']"), 'Mei: 343 transaksi');
   assert.equal(instance.run("monthButtons[0].attributes['aria-pressed']"), 'true');
   assert.equal(instance.run("metricButtons[2].attributes['aria-pressed']"), 'true');
-  assert.equal(instance.run("monthButtons[1].style.values['--bar-height']"), '100%');
+  assert.equal(instance.run("monthButtons[0].style.values['--bar-height']"), '100%');
   assert.equal(instance.elements.get('dashTotalOmzet').textContent, 'Rp 192.208.050');
   instance.run("document.getElementById('detailNext').onclick()");
   assert.equal(instance.elements.get('detailTitle').textContent, 'Juni 2026');
-  assert.equal(instance.elements.get('monthTransactions').textContent, '338');
+  assert.equal(instance.elements.get('monthTransactions').textContent, '331');
   assert.equal(instance.elements.get('monthDetailTitle').textContent, 'Jun 2026');
-  assert.equal(instance.elements.get('detailValue').textContent, '338');
+  assert.equal(instance.elements.get('detailValue').textContent, '331');
   instance.run("document.getElementById('detailPrevious').onclick()");
   assert.equal(instance.elements.get('detailTitle').textContent, 'Mei 2026');
   assert.equal(instance.elements.get('detailPrevious').disabled, true);
@@ -209,4 +209,24 @@ test('rincian stok menghitung sisa dan kekurangan tanpa mengubah pesanan', () =>
   instance.run("document.getElementById('inputKg').value = ''; openStockDetail()");
   assert.doesNotMatch(rows.innerHTML, /NaN|Sisa setelah pesanan|Kekurangan/);
   assert.equal(instance.run('state.transactions.length'), 0);
+});
+
+test('saldo demo baru cocok dengan setiap ledger dan data.json', () => {
+  const instance = app();
+  const balances = JSON.parse(fs.readFileSync(require.resolve('../data.json'),'utf8')).customers;
+  assert.equal(instance.run('state.customers.reduce((n,c)=>n+c.initialDebt,0)'),3500000);
+  assert.equal(instance.run('state.customers.reduce((n,c)=>n+c.currentDebt,0)'),3823300);
+  assert.equal(instance.run('state.customers.every(c=>PoultryCore.debtLedger(c,state.transactions,"2026-12-11").difference===0)'),true);
+  assert.equal(balances.reduce((n,c)=>n+c.balance,0),3823300);
+});
+
+test('perubahan tab yang sudah menyimpan ID yang sama dapat dideteksi sebelum retry', () => {
+  const instance = app();
+  instance.run('saveState()');
+  const newer = JSON.parse(instance.read());
+  newer.transactions.push({id:'TRX-RETRY',date:'2026-12-11',type:'tunai',total:5000});
+  instance.write(JSON.stringify(newer));
+  assert.equal(instance.run('saveState()'),false);
+  assert.equal(instance.run('PoultryCore.hasTransaction(state,"TRX-RETRY")'),true);
+  assert.equal(JSON.parse(instance.read()).transactions.filter(t=>t.id==='TRX-RETRY').length,1);
 });

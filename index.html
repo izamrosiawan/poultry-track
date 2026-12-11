@@ -1014,6 +1014,7 @@
           <div id="ledgerMetrics" class="ledger-metrics"></div>
           <div class="ledger-body"><label for="ledgerFilter">Tampilkan pelanggan</label>
           <select id="ledgerFilter"><option value="active">Masih punya bon</option><option value="all">Semua dengan riwayat bon</option><option value="check">Perlu diperiksa</option></select>
+          <div id="ledgerAging" class="surface-card" style="padding:12px;margin:10px 0"></div>
           <div id="dashPartnerList"></div>
           <details class="composition"><summary>Komposisi penjualan perangkat</summary><div id="ledgerMix"></div></details></div>
         </section>
@@ -1040,11 +1041,11 @@
             <dd id="dashTotalChickens" class="dash-meta"></dd>
           </div>
           <div class="dash-kpi-card">
-            <dt>Susut pasokan</dt>
+            <dt>Selisih bruto pasokan–jual (bukan susut bersih)</dt>
             <dd id="dashShrinkage" class="font-numeric"></dd>
           </div>
           <div class="dash-kpi-card">
-            <dt>Piutang saat ini</dt>
+            <dt>Piutang lokal (bukan simulasi historis)</dt>
             <dd id="dashTotalDebt" class="font-numeric"></dd>
             <dd id="dashDebtorCount" class="dash-meta"></dd>
           </div>
@@ -1072,7 +1073,7 @@
           </div>
         </section>
 
-        <section class="surface-card price-report"><h2>Harga rata-rata bulanan</h2><table><thead><tr><th>Bulan</th><th>Beli (Rp/kg)</th><th>Jual (Rp/kg)</th></tr></thead><tbody><tr><th scope="row">Mei</th><td>24.774</td><td>31.848</td></tr><tr><th scope="row">Juni</th><td>24.700</td><td>31.662</td></tr><tr><th scope="row">Juli</th><td>25.145</td><td>32.238</td></tr><tr><th scope="row">Agustus</th><td>25.194</td><td>32.278</td></tr><tr><th scope="row">September</th><td>25.661</td><td>32.873</td></tr></tbody></table><p>Sumber: dataset.xlsx, lembar Transaksi_Operasional_Lapak, 1 Mei–28 September 2026. Untuk setiap bulan, jumlah Harga_Per_Kg dibagi jumlah baris pada kelompok pasokan atau penjualan. Setiap baris berbobot sama. Data simulasi mencakup 151 pasokan dan 1.638 penjualan.</p></section>
+        <section class="surface-card price-report"><h2>Harga rata-rata bulanan</h2><table><thead><tr><th>Bulan</th><th>Beli (Rp/kg)</th><th>Jual (Rp/kg)</th></tr></thead><tbody><tr><th scope="row">Mei</th><td>24.781</td><td>32.046</td></tr><tr><th scope="row">Juni</th><td>24.681</td><td>31.876</td></tr><tr><th scope="row">Juli</th><td>25.152</td><td>32.449</td></tr><tr><th scope="row">Agustus</th><td>25.191</td><td>32.514</td></tr><tr><th scope="row">September</th><td>25.652</td><td>33.112</td></tr></tbody></table><p>Sumber: CSV simulasi yang dipulihkan dari riwayat Git (1 Mei–28 September 2026). Harga tertimbang = total nominal ÷ total kilogram; harga pasar eksternal asal simulasi belum terdokumentasi.</p></section>
         <section class="surface-card dash-section" aria-labelledby="mixTitle">
           <div class="dash-section-head">
             <h2 id="mixTitle">Jenis potongan</h2>

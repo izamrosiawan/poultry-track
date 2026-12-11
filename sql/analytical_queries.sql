@@ -35,33 +35,33 @@ SELECT
 FROM daily_aggregation
 ORDER BY date ASC;
 
--- 2. Analisis Konsentrasi & Pemeringkatan Piutang Warung Langganan (Buku Bon)
+-- 2. Analisis konsentrasi nilai penuh nota berstatus belum lunas (bukan saldo aktif)
 WITH unpaid_ledger AS (
     SELECT 
-        customer_name,
+        customer_code,
         COUNT(transaction_id) AS total_bon,
-        SUM(revenue_rp) AS total_piutang_rp,
+        SUM(revenue_rp) AS nilai_nota_belum_lunas_rp,
         MIN(date) AS bon_pertama,
         MAX(date) AS bon_terakhir,
         ROUND(AVG(revenue_rp), 0) AS rata_bon_rp
     FROM poultry_transactions
     WHERE payment_status = 'Belum Lunas'
-    GROUP BY customer_name
+    GROUP BY customer_code
 )
 SELECT 
-    customer_name,
+    customer_code,
     total_bon,
-    total_piutang_rp,
+    nilai_nota_belum_lunas_rp,
     rata_bon_rp,
     bon_pertama,
     bon_terakhir,
-    DENSE_RANK() OVER (ORDER BY total_piutang_rp DESC) AS peringkat_eksposur_risiko,
+    DENSE_RANK() OVER (ORDER BY nilai_nota_belum_lunas_rp DESC) AS peringkat_eksposur_risiko,
     ROUND(
-        total_piutang_rp * 100.0 / SUM(total_piutang_rp) OVER (), 
+        nilai_nota_belum_lunas_rp * 100.0 / SUM(nilai_nota_belum_lunas_rp) OVER (), 
         2
-    ) AS persentase_kontribusi_piutang_pct
+    ) AS persentase_kontribusi_nota_pct
 FROM unpaid_ledger
-ORDER BY total_piutang_rp DESC;
+ORDER BY nilai_nota_belum_lunas_rp DESC;
 
 -- 3. Profitabilitas & Kontribusi Margin Berdasarkan Spesifikasi Potongan Karkas
 SELECT 
@@ -75,4 +75,5 @@ SELECT
     ROUND(SUM(revenue_rp) * 100.0 / SUM(SUM(revenue_rp)) OVER (), 2) AS porsi_omzet_terhadap_total_pct
 FROM poultry_transactions
 GROUP BY cut_type
-ORDER BY total_laba_kotor_rp DESC;
+ORDER BY margin_laba_kotor_pct DESC
+LIMIT 10;

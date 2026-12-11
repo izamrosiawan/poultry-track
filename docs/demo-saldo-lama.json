@@ -1,0 +1,58 @@
+{
+  "status": "snapshot demo lama, cut-off tidak diketahui",
+  "total": 4876000,
+  "balances": [
+    {
+      "code": "AL",
+      "balance": 1622000
+    },
+    {
+      "code": "War",
+      "balance": 560000
+    },
+    {
+      "code": "K",
+      "balance": 400000
+    },
+    {
+      "code": "J",
+      "balance": 340000
+    },
+    {
+      "code": "M",
+      "balance": 237000
+    },
+    {
+      "code": "S",
+      "balance": 380000
+    },
+    {
+      "code": "R",
+      "balance": 240000
+    },
+    {
+      "code": "B",
+      "balance": 272000
+    },
+    {
+      "code": "YA",
+      "balance": 505000
+    },
+    {
+      "code": "ATUL",
+      "balance": 150000
+    },
+    {
+      "code": "SPI",
+      "balance": 170000
+    },
+    {
+      "code": "Mic",
+      "balance": 0
+    },
+    {
+      "code": "ECR",
+      "balance": 0
+    }
+  ]
+}

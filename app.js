@@ -3,12 +3,12 @@ const STORAGE_KEY = 'POULTRYTRACK_APP_STATE_V1';
 const DEFAULT_STATE = {
   activeDate: PoultryCore.localDateKey(),
   customers: [
-    { id: "AL", name: "AL (Bu Aliyah - Katering/Resto)", phone: "081234567801", initialDebt: 1150000, currentDebt: 1150000, plafon: 1500000, daysLate: 0, status: "aktif", history: [] },
+    { id: "AL", name: "AL (Bu Aliyah - Katering/Resto)", phone: "081234567801", initialDebt: 1150000, currentDebt: 1339100, plafon: 1500000, daysLate: 0, status: "aktif", history: [] },
     { id: "War", name: "War (Warung Bu Warsiti - Lalapan)", phone: "081234567802", initialDebt: 480000, currentDebt: 480000, plafon: 800000, daysLate: 0, status: "aktif", history: [] },
     { id: "K", name: "K (Pak Kusno - Depot Bakso)", phone: "081234567803", initialDebt: 350000, currentDebt: 350000, plafon: 600000, daysLate: 0, status: "aktif", history: [] },
     { id: "J", name: "J (Bu Jamilah - Nasi Barokah)", phone: "081234567804", initialDebt: 300000, currentDebt: 300000, plafon: 500000, daysLate: 0, status: "aktif", history: [] },
     { id: "M", name: "M (Mas Munir - Penyetan Malam)", phone: "081234567805", initialDebt: 210000, currentDebt: 210000, plafon: 400000, daysLate: 0, status: "aktif", history: [] },
-    { id: "S", name: "S (Bu Siti - Warung Rames)", phone: "081234567806", initialDebt: 320000, currentDebt: 320000, plafon: 600000, daysLate: 0, status: "aktif", history: [] },
+    { id: "S", name: "S (Bu Siti - Warung Rames)", phone: "081234567806", initialDebt: 320000, currentDebt: 454200, plafon: 600000, daysLate: 0, status: "aktif", history: [] },
     { id: "R", name: "R (Bu Rahma - Soto Lamongan)", phone: "081234567807", initialDebt: 190000, currentDebt: 190000, plafon: 400000, daysLate: 0, status: "aktif", history: [] },
     { id: "B", name: "B (Bu Budi - Katering Kotak)", phone: "081234567808", initialDebt: 200000, currentDebt: 200000, plafon: 500000, daysLate: 0, status: "aktif", history: [] },
     { id: "YA", name: "YA (Bu Yanti - Rumah Makan Padang)", phone: "081234567809", initialDebt: 300000, currentDebt: 300000, plafon: 600000, daysLate: 2, status: "tempo", history: [] },
@@ -196,6 +196,7 @@ function initKasir() {
   const payTypeBtns = document.querySelectorAll('.pay-type-btn');
   const btnSubmitTrx = document.getElementById('btnSubmitTrx');
   const btnResetTrx = document.getElementById('btnResetTrx');
+  let draftTransactionId = newId('TRX');
 
   function populateCustomerSelect() {
     if (!customerSelect) return;
@@ -337,6 +338,7 @@ function initKasir() {
 
   if (btnResetTrx) {
     btnResetTrx.addEventListener('click', () => {
+      draftTransactionId = newId('TRX');
       playTouchSound();
       document.getElementById('lapakModal').close();
       document.querySelector('.cut-extra').open = false;
@@ -367,6 +369,8 @@ function initKasir() {
 
   if (btnSubmitTrx) {
     btnSubmitTrx.addEventListener('click', () => {
+      if (btnSubmitTrx.disabled) return;
+      if (PoultryCore.hasTransaction(state, draftTransactionId)) { showToast('Transaksi ini sudah tercatat.'); btnResetTrx?.click(); return; }
       playTouchSound(1000, 0.08);
 
       if (!isLapakOpen()) {
@@ -433,7 +437,7 @@ function initKasir() {
       const dateStr = localDateKey(now);
 
       const newTrx = {
-        id: newId('TRX'),
+        id: draftTransactionId,
         date: dateStr,
         time: timeStr,
         customerId: customerId,
@@ -467,6 +471,7 @@ function initKasir() {
       }
 
       if (!saveState()) return;
+      draftTransactionId = newId('TRX');
       refreshViews();
       populateCustomerSelect();
       renderBukuBon();
@@ -588,7 +593,7 @@ window.openPaymentModal = function(customerId) {
   if (nameEl) nameEl.innerText = `${cust.id} - ${cust.name}`;
   if (debtEl) debtEl.innerText = formatRupiah(cust.currentDebt);
   if (amountInput) amountInput.value = '';
-  if (modal) modal.dataset.customerId = customerId;
+  if (modal) { modal.dataset.customerId = customerId; modal.dataset.paymentId = newId('PAY'); }
 
   if (quickOpts) {
     quickOpts.innerHTML = '';
@@ -639,6 +644,9 @@ function initModal() {
 
   if (btnConfirm) {
     btnConfirm.onclick = () => {
+      if (btnConfirm.disabled) return;
+      const paymentId = modal.dataset.paymentId || (modal.dataset.paymentId = newId('PAY'));
+      if (PoultryCore.hasTransaction(state, paymentId)) { showToast('Setoran ini sudah tercatat.'); closeModal(); return; }
       if (!isLapakOpen()) { setError('paymentError', 'Lapak sedang tutup. Buka lapak sebelum mencatat setoran.'); return; }
       playTouchSound(950);
       const cId = modal ? modal.dataset.customerId : null;
@@ -662,7 +670,7 @@ function initModal() {
 
       const now = new Date();
       const newTrx = {
-        id: newId('PAY'),
+        id: paymentId,
         date: localDateKey(now),
         time: now.toLocaleTimeString('en-GB', {timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit'}),
         customerId: cust.id,
@@ -1345,11 +1353,11 @@ function initResilience() {
 }
 
 const monthlySales = [
-  { month: 'Mei', name: 'Mei', omzet: 38150200, profit: 8624800, trx: 326, kg: 1184.2 },
-  { month: 'Jun', name: 'Juni', omzet: 39420500, profit: 8910400, trx: 338, kg: 1221.5 },
-  { month: 'Jul', name: 'Juli', omzet: 37840100, profit: 8528100, trx: 322, kg: 1172.8 },
-  { month: 'Agu', name: 'Agustus', omzet: 38890450, profit: 8775550, trx: 331, kg: 1205.4 },
-  { month: 'Sep', name: 'September', omzet: 37906800, profit: 8516786, trx: 321, kg: 1151.0 }
+  { month: 'Mei', name: 'Mei', omzet: 39990500, profit: 9067422, trx: 343, kg: 1247.9 },
+  { month: 'Jun', name: 'Juni', omzet: 38002950, profit: 8578356, trx: 331, kg: 1192.2 },
+  { month: 'Jul', name: 'Juli', omzet: 37926400, profit: 8527277, trx: 328, kg: 1168.8 },
+  { month: 'Agu', name: 'Agustus', omzet: 39699950, profit: 8940823, trx: 334, kg: 1221.0 },
+  { month: 'Sep', name: 'September', omzet: 36588250, profit: 8241758, trx: 302, kg: 1105.0 }
 ];
 
 const dashboardNumber = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
@@ -1554,7 +1562,7 @@ function renderDashboard() {
   document.getElementById('dashMargin').textContent = 'Margin ' + dashboardPercent.format(total('profit') / total('omzet'));
   document.getElementById('dashTotalKg').textContent = dashboardNumber.format(total('kg')) + ' kg';
   document.getElementById('dashTotalChickens').textContent = dashboardNumber.format(2413) + ' ekor';
-  document.getElementById('dashShrinkage').textContent = dashboardPercent.format(0.025);
+  document.getElementById('dashShrinkage').textContent = dashboardPercent.format(0.02500370);
   document.getElementById('dashTotalDebt').textContent = formatRupiah(
     customers.reduce((sum, customer) => sum + customer.currentDebt, 0)
   );
@@ -1563,12 +1571,7 @@ function renderDashboard() {
 }
 
 function renderCutMixDistribution() {
-  const cuts = [
-    { name: 'Potong 4', kg: 2279.0, pct: 38.4, rev: 73801200 },
-    { name: 'Potong 8', kg: 1851.7, pct: 31.2, rev: 59902400 },
-    { name: 'Utuh', kg: 1103.9, pct: 18.6, rev: 35704100 },
-    { name: 'Fillet / giling', kg: 700.3, pct: 11.8, rev: 22800350 }
-  ];
+  const cuts = [{"name": "Potong bebas & utuh", "kg": 849.6, "pct": 14.32, "rev": 28655400}, {"name": "Potong 8 bagian", "kg": 728.9, "pct": 12.28, "rev": 23171350}, {"name": "Dada fillet, paha & sayap", "kg": 544.0, "pct": 9.17, "rev": 17845600}, {"name": "Karkas utuh ukuran besar", "kg": 483.7, "pct": 8.15, "rev": 15361300}, {"name": "Potong campur + ceker", "kg": 352.2, "pct": 5.93, "rev": 11208900}, {"name": "Dada fillet giling", "kg": 324.8, "pct": 5.47, "rev": 10631950}, {"name": "Potong 4 bagian", "kg": 323.3, "pct": 5.45, "rev": 10280850}, {"name": "Ayam suwir sedang", "kg": 261.1, "pct": 4.4, "rev": 8296950}, {"name": "2 ekor + 4 kg fillet dada", "kg": 247.7, "pct": 4.17, "rev": 8118600}, {"name": "Potong 8 bagian + jeroan", "kg": 245.9, "pct": 4.14, "rev": 7814800}, {"name": "Potong sup + ceker", "kg": 239.2, "pct": 4.03, "rev": 7597500}, {"name": "Dada potong tipis / sup", "kg": 91.1, "pct": 1.53, "rev": 3088300}, {"name": "Paha & sayap goreng", "kg": 74.8, "pct": 1.26, "rev": 2365150}, {"name": "Potong 4 eceran ibu rumah tangga", "kg": 65.4, "pct": 1.1, "rev": 2223450}, {"name": "Karkas utuh 1 ekor bersihan", "kg": 46.3, "pct": 0.78, "rev": 1573800}, {"name": "Kepala leher & ceker bersihan", "kg": 42.1, "pct": 0.71, "rev": 1345700}, {"name": "Potong 8 bagian pesanan arisan", "kg": 41.1, "pct": 0.69, "rev": 1302150}, {"name": "Karkas besar potong 4", "kg": 36.3, "pct": 0.61, "rev": 1161150}, {"name": "Dada fillet spesial katering", "kg": 36.3, "pct": 0.61, "rev": 1192750}, {"name": "Kulit & dada giling campur", "kg": 35.6, "pct": 0.6, "rev": 1166550}, {"name": "Potong 8 bagian penyetan", "kg": 33.1, "pct": 0.56, "rev": 1035250}, {"name": "Karkas super 2.5 kg ke atas", "kg": 31.8, "pct": 0.54, "rev": 1005800}, {"name": "Karkas sedang potong 8", "kg": 31.7, "pct": 0.53, "rev": 1013100}, {"name": "Potong 8 paha & dada", "kg": 31.0, "pct": 0.52, "rev": 986350}, {"name": "Karkas utuh gilingan adonan", "kg": 30.9, "pct": 0.52, "rev": 1016400}, {"name": "Potong 8 bagian + ceker", "kg": 30.3, "pct": 0.51, "rev": 947700}, {"name": "Potong 12 sop kuah", "kg": 29.3, "pct": 0.49, "rev": 929650}, {"name": "Potong campur bebas / eceran meja", "kg": 29.1, "pct": 0.49, "rev": 979400}, {"name": "Dada fillet 2 kg potong 8", "kg": 28.7, "pct": 0.48, "rev": 939050}, {"name": "Fillet dada giling katering", "kg": 26.9, "pct": 0.45, "rev": 893350}, {"name": "Karkas sup + ceker bersih", "kg": 26.4, "pct": 0.44, "rev": 842100}, {"name": "Potong 8 bagian gorengan", "kg": 25.6, "pct": 0.43, "rev": 819850}, {"name": "Karkas ukuran sedang potong 4", "kg": 24.7, "pct": 0.42, "rev": 786700}, {"name": "Potong 4 bagian goreng", "kg": 24.1, "pct": 0.41, "rev": 769650}, {"name": "Potong 8 ramesan campur", "kg": 24.1, "pct": 0.41, "rev": 767550}, {"name": "Ayam suwir soto lamongan", "kg": 23.4, "pct": 0.39, "rev": 739550}, {"name": "Ayam goreng rempah potong 4", "kg": 23.2, "pct": 0.39, "rev": 741800}, {"name": "3 ekor + 3 kg fillet dada", "kg": 22.6, "pct": 0.38, "rev": 748600}, {"name": "Potong 8 + ceker 10 biji", "kg": 22.4, "pct": 0.38, "rev": 720750}, {"name": "Potong campur kaldu segar", "kg": 21.8, "pct": 0.37, "rev": 688750}, {"name": "Karkas campur sayur sop", "kg": 21.3, "pct": 0.36, "rev": 684600}, {"name": "Potong 8 + ati ampela 2 pasang", "kg": 20.6, "pct": 0.35, "rev": 657150}, {"name": "2 ekor utuh potong 8 + fillet", "kg": 20.4, "pct": 0.34, "rev": 677450}, {"name": "Potong campur sayur", "kg": 20.2, "pct": 0.34, "rev": 640150}, {"name": "Karkas utuh ayam bakar", "kg": 19.9, "pct": 0.34, "rev": 639200}, {"name": "Potong 8 + ati ampela", "kg": 19.5, "pct": 0.33, "rev": 621100}, {"name": "Fillet dada murni 5 kg", "kg": 19.0, "pct": 0.32, "rev": 624150}, {"name": "Potong 8 bagian tanpa ceker", "kg": 18.5, "pct": 0.31, "rev": 585050}, {"name": "2 ekor karkas campur", "kg": 18.0, "pct": 0.3, "rev": 584100}, {"name": "Potong 4 lalapan malam", "kg": 17.4, "pct": 0.29, "rev": 554400}, {"name": "Daging fillet dada + tetelan bakso", "kg": 16.8, "pct": 0.28, "rev": 554450}, {"name": "Dada utuh rebus suwir", "kg": 14.5, "pct": 0.24, "rev": 460300}, {"name": "Paha atas & paha bawah potong 4", "kg": 13.2, "pct": 0.22, "rev": 415800}, {"name": "Ayam suwir rames", "kg": 13.0, "pct": 0.22, "rev": 418750}, {"name": "Dada fillet giling halus", "kg": 12.8, "pct": 0.22, "rev": 417100}, {"name": "Potong 4 bagian siap goreng", "kg": 12.4, "pct": 0.21, "rev": 400600}, {"name": "Karkas kuah soto + ceker", "kg": 11.5, "pct": 0.19, "rev": 369950}, {"name": "Karkas utuh marinasi", "kg": 11.1, "pct": 0.19, "rev": 351150}, {"name": "Potong 8 bagian siap masak", "kg": 9.6, "pct": 0.16, "rev": 310450}, {"name": "Potong sup kaldu bening", "kg": 8.3, "pct": 0.14, "rev": 260200}, {"name": "Suwir soto tanpa kulit", "kg": 6.4, "pct": 0.11, "rev": 208400}];
   document.getElementById('cutMixContainer').innerHTML = cuts.map(cut => `
     <details class="dash-disclosure">
       <summary><span>${cut.name}</span><strong>${dashboardNumber.format(cut.pct)}%</strong></summary>
@@ -1598,7 +1601,10 @@ function renderPartnerDebtDashboard() {
   document.getElementById('ledgerDate').textContent = 'Buku pada perangkat ini · per '+ledgerDateLabel(today);
   document.getElementById('ledgerMetrics').innerHTML =
     metric('Sisa bon tercatat',formatRupiah(rows.reduce((n,r) => n+r.c.currentDebt,0)))+
-    metric('Pelunasan dari total tagihan',percent(sum('paid'),sum('base')))+metric('Perlu diperiksa', checks+' mitra');
+    metric('Pelunasan dari total tagihan',percent(sum('allocated'),sum('base')))+metric('Perlu diperiksa', checks+' mitra');
+  const ageKeys = ['0–30','31–60','61–90','>90','Tanpa tanggal'];
+  const ageTotals = ageKeys.map(k => rows.reduce((n,r) => n + r.b.aging[k],0));
+  document.getElementById('ledgerAging').innerHTML = '<h3>Aging saldo menurut umur sejak nota</h3><p>Saldo awal tanpa tanggal dipisahkan. Rekonsiliasi diperlukan bila ada selisih buku.</p><dl>'+ageKeys.map((k,i)=>line(k === 'Tanpa tanggal' ? k : k+' hari',formatRupiah(ageTotals[i]))).join('')+'</dl>';
   const filter = document.getElementById('ledgerFilter').value || 'active';
   const visible = rows.filter(({c,b}) => filter === 'check' ? b.difference || b.unallocated :
     c.currentDebt || (filter === 'all' && (b.opening || b.entries.length)));
@@ -1609,9 +1615,9 @@ function renderPartnerDebtDashboard() {
     return '<details class="dash-disclosure"><summary><span>'+escapeHtml(c.name)+'</span><strong>'+formatRupiah(c.currentDebt)+'</strong></summary><dl>'+
       line('Umur bon tertua tersisa',age)+line('Pembayaran terakhir',b.lastPayment ? ledgerDateLabel(b.lastPayment) : 'Belum tercatat')+
       line('Saldo awal + bon baru',formatRupiah(b.opening)+' + '+formatRupiah(b.billed))+line('Total setoran',formatRupiah(b.paid))+
-      line('Pelunasan dari '+formatRupiah(b.base),percent(b.paid,b.base))+line('Saldo hasil hitung',formatRupiah(b.computed))+
+      line('Pelunasan dari '+formatRupiah(b.base),percent(b.allocated,b.base))+line('Saldo hasil hitung',formatRupiah(b.computed))+
       line('Selisih buku − hasil hitung',formatRupiah(b.difference))+(b.unallocated ? line('Setoran belum teralokasi',formatRupiah(b.unallocated)) : '')+
-      line('Plafon bon',formatRupiah(c.plafon || 0))+'</dl><details><summary>Riwayat bon dan setoran ('+b.entries.length+')</summary><ul>'+
+      line('Plafon bon',formatRupiah(c.plafon || 0))+ageKeys.map(k=>line('Aging '+k,formatRupiah(b.aging[k]))).join('')+'</dl><details><summary>Rincian nota dan lama pelunasan</summary><ul>'+ (b.invoices.map(t=>'<li><span>'+ledgerDateLabel(t.date)+' · '+escapeHtml(t.id || 'Nota')+' · '+(t.paidDate ? 'Lunas '+ledgerDateLabel(t.paidDate)+' ('+t.settlementDays+' hari)' : 'Terbuka '+t.ageDays+' hari')+'</span><strong>'+formatRupiah(t.left)+'</strong></li>').join('') || '<li>Belum ada nota bertanggal.</li>')+'</ul></details><details><summary>Riwayat bon dan setoran ('+b.entries.length+')</summary><ul>'+
       (history || '<li>Belum ada transaksi bertanggal.</li>')+'</ul></details>'+
       (c.currentDebt ? '<button class="ledger-pay" data-ledger-pay="'+escapeHtml(c.id)+'">Catat pembayaran</button>' : '')+'</details>';
   }).join('') || '<p>Tidak ada pelanggan dalam pilihan ini.</p>';
@@ -1622,8 +1628,8 @@ function renderPartnerDebtDashboard() {
   const colors = ['#496758','#b47a36','#683021'];
   const first = total ? cash*100/total : 0;
   const second = total ? (cash+values[1])*100/total : 0;
-  const fill = total ? 'conic-gradient('+colors[0]+' 0 '+first+'%, '+colors[1]+' 0 '+second+'%, '+colors[2]+' 0)' : '#ddd';
+  const fill = total ? 'conic-gradient('+colors[0]+' 0 '+first+'%, '+colors[1]+' '+first+'% '+second+'%, '+colors[2]+' '+second+'% 100%)' : '#ddd';
   document.getElementById('ledgerMix').innerHTML = '<div class="mix-layout"><i class="ledger-ring" aria-hidden="true" style="background:'+fill+'"></i><dl>'+
     values.map((v,i)=>line('<i style="background:'+colors[i]+'"></i>'+labels[i],formatRupiah(v)+' · '+percent(v,total))).join('')+
-    '</dl></div><p>Total penjualan perangkat '+formatRupiah(total)+'. Setoran melunasi saldo awal dahulu, lalu bon tertua. Tingkat pelunasan membagi total setoran dengan saldo awal ditambah bon baru. Diagram hanya mencakup penjualan tercatat.</p>';
+    '</dl></div><p>Total penjualan perangkat '+formatRupiah(total)+'. Setoran melunasi saldo awal dahulu, lalu bon tertua. Tingkat pelunasan membagi setoran teralokasi dengan saldo awal ditambah bon baru. Diagram hanya mencakup penjualan tercatat.</p>';
 }

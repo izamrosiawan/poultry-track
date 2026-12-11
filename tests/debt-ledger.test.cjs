@@ -23,3 +23,27 @@ test('alokasi ke bon tertua, abaikan transaksi setelah cut-off', () => {
   assert.equal(book(0,30000,[future,later,full,sale]).age,2);
   assert.equal(book(0,0,[full,sale]).computed,0);
 });
+
+test('aging memisahkan saldo awal dan empat interval; lunas mencatat tanggal dan durasi', () => {
+  const rows = [entry('bon',100,'2026-08-01'),entry('bon',200,'2026-09-20'),entry('bon',300,'2026-10-20'),entry('bon',400,'2026-12-01')];
+  const b = book(50,1050,rows);
+  assert.deepEqual(b.aging,{'0–30':400,'31–60':300,'61–90':200,'>90':100,'Tanpa tanggal':50});
+  const paid = book(0,0,[entry('cicilan_masuk',100,'2026-12-05'),entry('bon',100,'2026-12-01')]);
+  assert.equal(paid.invoices[0].paidDate,'2026-12-05');
+  assert.equal(paid.invoices[0].settlementDays,4);
+  assert.equal(paid.allocated,100);
+});
+
+test('setoran berlebih tidak menaikkan tingkat pelunasan melampaui 100 persen', () => {
+  const b = book(0,0,[entry('cicilan_masuk',120,'2026-12-05'),entry('bon',100,'2026-12-01')]);
+  assert.equal(b.allocated,100); assert.equal(b.unallocated,20);
+});
+
+test('ID transaksi yang sama terdeteksi dan cadangan duplikat ditolak tanpa menghapus data', () => {
+  const core = require('../core.js');
+  const t = {...sale,id:'TRX-1'};
+  const state = {customers:[],transactions:[t],supplies:[]};
+  assert.equal(core.hasTransaction(state,'TRX-1'),true);
+  assert.equal(core.hasTransaction(state,'TRX-2'),false);
+  assert.throws(()=>core.normalizeState({...state,transactions:[t,t]}),/duplikat/);
+});

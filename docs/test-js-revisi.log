@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: berat Indonesia dan titik desimal terbaca tanpa menelan input rusak
+ok 1 - berat Indonesia dan titik desimal terbaca tanpa menelan input rusak
+  ---
+  duration_ms: 1.105646
+  type: 'test'
+  ...
+# Subtest: harga memakai pemisah ribuan Indonesia
+ok 2 - harga memakai pemisah ribuan Indonesia
+  ---
+  duration_ms: 0.319984
+  type: 'test'
+  ...
+# Subtest: laporan memisahkan penjualan tunai, setoran, bon, dan pasokan tempo
+ok 3 - laporan memisahkan penjualan tunai, setoran, bon, dan pasokan tempo
+  ---
+  duration_ms: 0.367034
+  type: 'test'
+  ...
+# Subtest: saldo awal laci ditambahkan sekali pada laporan harian
+ok 4 - saldo awal laci ditambahkan sekali pada laporan harian
+  ---
+  duration_ms: 0.179065
+  type: 'test'
+  ...
+# Subtest: stok berubah menurut pasokan dan penjualan, setoran bukan barang terjual
+ok 5 - stok berubah menurut pasokan dan penjualan, setoran bukan barang terjual
+  ---
+  duration_ms: 0.261166
+  type: 'test'
+  ...
+# Subtest: migrasi data lama tidak mengubah sumber dan membuat antrean FIFO tanpa setoran
+ok 6 - migrasi data lama tidak mengubah sumber dan membuat antrean FIFO tanpa setoran
+  ---
+  duration_ms: 7.199124
+  type: 'test'
+  ...
+# Subtest: migrasi menolak identitas duplikat dan angka antrean yang rusak
+ok 7 - migrasi menolak identitas duplikat dan angka antrean yang rusak
+  ---
+  duration_ms: 6.893373
+  type: 'test'
+  ...
+# Subtest: saldo lunas menghapus tanda jatuh tempo; penuaan mengikuti tanggal Jakarta
+ok 8 - saldo lunas menghapus tanda jatuh tempo; penuaan mengikuti tanggal Jakarta
+  ---
+  duration_ms: 0.26347
+  type: 'test'
+  ...
+# Subtest: bon baru menjadi terlambat setelah tanggal tempo yang disimpan
+ok 9 - bon baru menjadi terlambat setelah tanggal tempo yang disimpan
+  ---
+  duration_ms: 0.252634
+  type: 'test'
+  ...
+# Subtest: status antrean hanya maju satu tahap dan pengambilan akhir tidak berulang
+ok 10 - status antrean hanya maju satu tahap dan pengambilan akhir tidak berulang
+  ---
+  duration_ms: 0.298572
+  type: 'test'
+  ...
+# Subtest: nomor WhatsApp hanya dibuka bila format valid
+ok 11 - nomor WhatsApp hanya dibuka bila format valid
+  ---
+  duration_ms: 0.292954
+  type: 'test'
+  ...
+# Subtest: setoran parsial mengurangi bon dan mempertahankan umur nota
+ok 12 - setoran parsial mengurangi bon dan mempertahankan umur nota
+  ---
+  duration_ms: 7.780234
+  type: 'test'
+  ...
+# Subtest: saldo awal tanpa tanggal dan selisih tidak diberi umur semu
+ok 13 - saldo awal tanpa tanggal dan selisih tidak diberi umur semu
+  ---
+  duration_ms: 0.375506
+  type: 'test'
+  ...
+# Subtest: alokasi ke bon tertua, abaikan transaksi setelah cut-off
+ok 14 - alokasi ke bon tertua, abaikan transaksi setelah cut-off
+  ---
+  duration_ms: 0.232414
+  type: 'test'
+  ...
+# Subtest: aging memisahkan saldo awal dan empat interval; lunas mencatat tanggal dan durasi
+ok 15 - aging memisahkan saldo awal dan empat interval; lunas mencatat tanggal dan durasi
+  ---
+  duration_ms: 0.789869
+  type: 'test'
+  ...
+# Subtest: setoran berlebih tidak menaikkan tingkat pelunasan melampaui 100 persen
+ok 16 - setoran berlebih tidak menaikkan tingkat pelunasan melampaui 100 persen
+  ---
+  duration_ms: 0.176041
+  type: 'test'
+  ...
+# Subtest: ID transaksi yang sama terdeteksi dan cadangan duplikat ditolak tanpa menghapus data
+ok 17 - ID transaksi yang sama terdeteksi dan cadangan duplikat ditolak tanpa menghapus data
+  ---
+  duration_ms: 8.491167
+  type: 'test'
+  ...
+# Subtest: data rusak tidak ditimpa dengan data contoh
+ok 18 - data rusak tidak ditimpa dengan data contoh
+  ---
+  duration_ms: 22.383638
+  type: 'test'
+  ...
+# Subtest: kegagalan simpan membatalkan perubahan saldo dalam memori
+ok 19 - kegagalan simpan membatalkan perubahan saldo dalam memori
+  ---
+  duration_ms: 2.389797
+  type: 'test'
+  ...
+# Subtest: tab yang tertinggal tidak menimpa transaksi dari tab lain
+ok 20 - tab yang tertinggal tidak menimpa transaksi dari tab lain
+  ---
+  duration_ms: 2.116613
+  type: 'test'
+  ...
+# Subtest: struk terakhir mengikuti tanggal terbaru, bukan urutan data contoh
+ok 21 - struk terakhir mengikuti tanggal terbaru, bukan urutan data contoh
+  ---
+  duration_ms: 2.35796
+  type: 'test'
+  ...
+# Subtest: ekspor CSV menyertakan periode terpilih dan menetralkan formula pada nama
+ok 22 - ekspor CSV menyertakan periode terpilih dan menetralkan formula pada nama
+  ---
+  duration_ms: 3.528943
+  type: 'test'
+  ...
+# Subtest: rekap bon mencakup semua mitra dan meloloskan karakter HTML sebagai teks
+ok 23 - rekap bon mencakup semua mitra dan meloloskan karakter HTML sebagai teks
+  ---
+  duration_ms: 2.377839
+  type: 'test'
+  ...
+# Subtest: tabel Buku Bon menjaga status, aksi setoran, dan hasil pencarian
+ok 24 - tabel Buku Bon menjaga status, aksi setoran, dan hasil pencarian
+  ---
+  duration_ms: 2.279894
+  type: 'test'
+  ...
+# Subtest: grafik mengikuti pilihan metrik dan bulan
+ok 25 - grafik mengikuti pilihan metrik dan bulan
+  ---
+  duration_ms: 5.282537
+  type: 'test'
+  ...
+# Subtest: rincian piutang menampilkan nama mitra sebagai teks
+ok 26 - rincian piutang menampilkan nama mitra sebagai teks
+  ---
+  duration_ms: 1.954783
+  type: 'test'
+  ...
+# Subtest: rincian stok menghitung sisa dan kekurangan tanpa mengubah pesanan
+ok 27 - rincian stok menghitung sisa dan kekurangan tanpa mengubah pesanan
+  ---
+  duration_ms: 3.510646
+  type: 'test'
+  ...
+# Subtest: saldo demo baru cocok dengan setiap ledger dan data.json
+ok 28 - saldo demo baru cocok dengan setiap ledger dan data.json
+  ---
+  duration_ms: 1.442915
+  type: 'test'
+  ...
+# Subtest: perubahan tab yang sudah menyimpan ID yang sama dapat dideteksi sebelum retry
+ok 29 - perubahan tab yang sudah menyimpan ID yang sama dapat dideteksi sebelum retry
+  ---
+  duration_ms: 1.545768
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 112.549984
