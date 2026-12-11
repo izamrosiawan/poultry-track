@@ -1,6 +1,6 @@
 # PoultryTrack - Revisi desain dan perbaikan fungsi
 
-Versi 2 November 2026. Aplikasi kasir dan pembukuan untuk Pelaku Usaha Mikro / Retailer Unggas Komersial Pasar Tradisional.
+Aplikasi kasir dan pembukuan untuk Pelaku Usaha Mikro / Retailer Unggas Komersial Pasar Tradisional.
 
 ## Mulai menggunakan
 
