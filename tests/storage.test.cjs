@@ -230,3 +230,26 @@ test('perubahan tab yang sudah menyimpan ID yang sama dapat dideteksi sebelum re
   assert.equal(instance.run('PoultryCore.hasTransaction(state,"TRX-RETRY")'),true);
   assert.equal(JSON.parse(instance.read()).transactions.filter(t=>t.id==='TRX-RETRY').length,1);
 });
+
+test('dashboard menyinkronkan 3 kartu ringkasan harian, aging jatuh tempo, dan donat pada cut-off yang sama', () => {
+  const instance = app();
+  instance.run(`
+    document.getElementById('ledgerCutoff').value = '2026-09-28';
+    state.customers = [
+      {id: 'P-01', name: 'P-01', initialDebt: 0, currentDebt: 100000, plafon: 500000},
+      {id: 'P-02', name: 'P-02', initialDebt: 0, currentDebt: 0, plafon: 500000}
+    ];
+    state.transactions = [
+      {id: 'T-1', date: '2026-09-28', time: '05:00', customerId: 'ECR', customerName: 'Eceran', ekor: 2, kg: 3, pricePerKg: 30000, total: 90000, type: 'tunai'},
+      {id: 'T-2', date: '2026-09-01', time: '05:10', customerId: 'P-01', customerName: 'P-01', ekor: 4, kg: 8, pricePerKg: 31250, total: 250000, type: 'bon', dueDate: '2026-09-08'},
+      {id: 'T-3', date: '2026-09-28', time: '06:00', customerId: 'P-01', customerName: 'P-01', ekor: 0, kg: 0, pricePerKg: 0, total: 150000, type: 'cicilan_masuk'}
+    ];
+    renderDashboard();
+  `);
+  assert.equal(instance.elements.get('dashDailyOmzet').textContent, 'Rp 90.000');
+  assert.equal(instance.elements.get('dashDailyCashIn').textContent, 'Rp 240.000');
+  assert.equal(instance.elements.get('dashDailyDebtBalance').textContent, 'Rp 100.000');
+  assert.match(instance.elements.get('ledgerAging').innerHTML, /1–30 hari/);
+  assert.match(instance.elements.get('ledgerAging').innerHTML, /Rp 100\.000/);
+  assert.match(instance.elements.get('ledgerMix').innerHTML, /28 Sep 2026/);
+});

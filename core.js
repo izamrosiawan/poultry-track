@@ -138,16 +138,17 @@
     const opening = customer.initialDebt || 0;
     const entries = transactions.filter(t => t.customerId === customer.id &&
       ['bon', 'cicilan_masuk'].includes(t.type) && t.date <= today)
-      .reverse().sort((a,b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
-    const lots = [{date:null, left:opening, total:opening}];
-    let billed = 0, paid = 0, head = 0, unallocated = 0, lastPayment = null;
+      .reverse().sort((a,b) => (a.date + ' ' + (a.time || '')).localeCompare(b.date + ' ' + (b.time || '')));
+    const lots = [{date:null, dueDate: opening > 0 ? (customer.dueDate || null) : null, left:opening, total:opening}];
+    let billed = 0, paid = 0, head = 0, unallocated = 0, lastPayment = null, lastPaymentAmount = 0;
     for (const t of entries) {
       if (t.type === 'bon') {
         billed += t.total;
-        lots.push({id:t.id,date:t.date,left:t.total,total:t.total, paidDate:null});
+        lots.push({id:t.id,date:t.date,dueDate:t.dueDate || null,left:t.total,total:t.total, paidDate:null});
       } else {
         paid += t.total;
         lastPayment = t.date;
+        lastPaymentAmount = t.total;
         let remaining = t.total;
         while (head < lots.length && remaining > 0) {
           const used = Math.min(remaining,lots[head].left);
@@ -166,11 +167,36 @@
       Math.floor((Date.parse(today)-Date.parse(oldest.date))/86400000) : null;
     const outstandingSales = lots.slice(1).reduce((n,lot) => n + lot.left,0);
     const aging = {'0–30':0,'31–60':0,'61–90':0,'>90':0,'Tanpa tanggal':0};
-    const invoices = lots.slice(1).map(lot => ({...lot, ageDays: Math.max(0, Math.floor((Date.parse(today)-Date.parse(lot.date))/86400000)), settlementDays:lot.paidDate ? Math.floor((Date.parse(lot.paidDate)-Date.parse(lot.date))/86400000) : null}));
+    const dueAging = {'Belum jatuh tempo':0,'1–30 hari':0,'31–60 hari':0,'61–90 hari':0,'>90 hari':0,'Tanpa jatuh tempo':0};
+    const classifyDue = (lot) => {
+      if (!(lot.left > 0)) return;
+      if (!lot.dueDate || !Number.isFinite(Date.parse(lot.dueDate))) {
+        dueAging['Tanpa jatuh tempo'] += lot.left;
+        return;
+      }
+      const overdue = Math.floor((Date.parse(today) - Date.parse(lot.dueDate)) / 86400000);
+      if (overdue <= 0) dueAging['Belum jatuh tempo'] += lot.left;
+      else if (overdue <= 30) dueAging['1–30 hari'] += lot.left;
+      else if (overdue <= 60) dueAging['31–60 hari'] += lot.left;
+      else if (overdue <= 90) dueAging['61–90 hari'] += lot.left;
+      else dueAging['>90 hari'] += lot.left;
+    };
+    const invoices = lots.slice(1).map(lot => ({
+      ...lot,
+      ageDays: Math.max(0, Math.floor((Date.parse(today)-Date.parse(lot.date))/86400000)),
+      overdueDays: lot.dueDate && Number.isFinite(Date.parse(lot.dueDate)) ? Math.max(0, Math.floor((Date.parse(today)-Date.parse(lot.dueDate))/86400000)) : null,
+      settlementDays:lot.paidDate ? Math.floor((Date.parse(lot.paidDate)-Date.parse(lot.date))/86400000) : null
+    }));
     aging['Tanpa tanggal'] = lots[0].left;
-    for (const lot of invoices) if (lot.left > 0) aging[lot.ageDays <= 30 ? '0–30' : lot.ageDays <= 60 ? '31–60' : lot.ageDays <= 90 ? '61–90' : '>90'] += lot.left;
+    classifyDue(lots[0]);
+    for (const lot of invoices) {
+      if (lot.left > 0) {
+        aging[lot.ageDays <= 30 ? '0–30' : lot.ageDays <= 60 ? '31–60' : lot.ageDays <= 90 ? '61–90' : '>90'] += lot.left;
+        classifyDue(lot);
+      }
+    }
     const allocated = paid - unallocated;
-    return {opening,billed,paid,allocated,base,computed,difference,age,lastPayment,unallocated,aging,invoices,
+    return {opening,billed,paid,allocated,base,computed,difference,age,lastPayment,lastPaymentAmount,unallocated,aging,dueAging,invoices,
       outstandingSales,settledSales:billed-outstandingSales,entries:entries.reverse()};
   }
 

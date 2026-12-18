@@ -1009,6 +1009,38 @@
 
     <section class="tab-pane" id="dashboard" aria-label="Dashboard">
       <div class="dashboard-container">
+        <section class="surface-card daily-summary-card" aria-labelledby="dailySummaryTitle">
+          <div class="dash-section-head daily-summary-head">
+            <div>
+              <small id="dailySummaryDate" class="daily-summary-date"></small>
+              <h2 id="dailySummaryTitle">Ringkasan transaksi harian</h2>
+            </div>
+            <div class="cutoff-control">
+              <label for="ledgerCutoff">Cut-off (WIB)</label>
+              <div class="cutoff-input-row">
+                <input type="date" id="ledgerCutoff" aria-label="Tanggal cut-off dashboard">
+                <button type="button" id="btnCutoffToday" class="cutoff-reset-btn">Hari ini</button>
+              </div>
+            </div>
+          </div>
+          <dl id="dashDailyCards" class="daily-kpi-grid">
+            <div class="dash-kpi-card daily-kpi-card">
+              <dt>Omzet penjualan harian</dt>
+              <dd id="dashDailyOmzet" class="font-numeric">Rp 0</dd>
+              <dd id="dashDailyOmzetMeta" class="dash-meta"></dd>
+            </div>
+            <div class="dash-kpi-card daily-kpi-card">
+              <dt>Kas masuk &amp; setoran</dt>
+              <dd id="dashDailyCashIn" class="font-numeric">Rp 0</dd>
+              <dd id="dashDailyCashInMeta" class="dash-meta"></dd>
+            </div>
+            <div class="dash-kpi-card daily-kpi-card">
+              <dt>Sisa piutang (cut-off)</dt>
+              <dd id="dashDailyDebtBalance" class="font-numeric">Rp 0</dd>
+              <dd id="dashDailyDebtMeta" class="dash-meta"></dd>
+            </div>
+          </dl>
+        </section>
         <section class="ledger" aria-labelledby="debtTitle">
           <header class="ledger-head"><div><small id="ledgerDate"></small><h2 id="debtTitle">Piutang pelanggan</h2></div><button id="btnDashBon" type="button">Buka Buku Bon →</button></header>
           <div id="ledgerMetrics" class="ledger-metrics"></div>
@@ -1016,7 +1048,7 @@
           <select id="ledgerFilter"><option value="active">Masih punya bon</option><option value="all">Semua dengan riwayat bon</option><option value="check">Perlu diperiksa</option></select>
           <div id="ledgerAging" class="surface-card" style="padding:12px;margin:10px 0"></div>
           <div id="dashPartnerList"></div>
-          <details class="composition"><summary>Komposisi penjualan perangkat</summary><div id="ledgerMix"></div></details></div>
+          <details class="composition" open><summary>Komposisi penjualan perangkat</summary><div id="ledgerMix"></div></details></div>
         </section>
         <details class="report-fold"><summary>Analisis penjualan simulasi</summary><div class="report-grid">
         <div class="dash-header-bar">

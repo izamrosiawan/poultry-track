@@ -119,6 +119,7 @@ function refreshViews() {
   renderSupplies();
   renderRekapKas();
   renderStock();
+  renderDashboard();
 }
 
 function renderStock() {
@@ -340,7 +341,8 @@ function initKasir() {
     btnResetTrx.addEventListener('click', () => {
       draftTransactionId = newId('TRX');
       playTouchSound();
-      document.getElementById('lapakModal').close();
+      const lapakModal = document.getElementById('lapakModal');
+      if (lapakModal?.open) lapakModal.close();
       document.querySelector('.cut-extra').open = false;
       if (ekorInput) ekorInput.value = 1;
       if (kgInput) kgInput.value = '';
@@ -435,6 +437,7 @@ function initKasir() {
       const now = new Date();
       const timeStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
       const dateStr = localDateKey(now);
+      const invoiceDueDate = selectedPaymentType === 'bon' ? new Date(Date.parse(dateStr) + 7 * 86400000).toISOString().slice(0, 10) : null;
 
       const newTrx = {
         id: draftTransactionId,
@@ -448,6 +451,7 @@ function initKasir() {
         pricePerKg: price,
         total: total,
         type: selectedPaymentType,
+        ...(invoiceDueDate ? { dueDate: invoiceDueDate } : {}),
         notes: notes,
         request: document.getElementById('cutSize').value,
         withoutSkin: document.getElementById('withoutSkin').checked
@@ -635,7 +639,10 @@ function initModal() {
       document.querySelector('main').inert = false;
       document.querySelector('nav').inert = false;
       document.querySelector('header').inert = false;
-      document.querySelector('[data-pay-customer="' + CSS.escape(modal.dataset.returnFocus || '') + '"]')?.focus();
+      const returnFocus = modal.dataset.returnFocus;
+      if (returnFocus && typeof CSS !== 'undefined' && CSS.escape) {
+        document.querySelector('[data-pay-customer="' + CSS.escape(returnFocus) + '"]')?.focus();
+      }
     }
   }
 
@@ -761,6 +768,7 @@ function initSupplies() {
       renderSupplies();
       renderRekapKas();
       renderStock();
+      renderDashboard();
       supplyEkor.value = '1';
       supplyKg.value = '';
       updateSupplyTotal();
@@ -1127,6 +1135,7 @@ function initRedesign() {
     document.getElementById('customerSelect').appendChild(new Option(name, customer.id));
     customerModal.close();
     renderBukuBon();
+    renderDashboard();
     showToast('Mitra dan saldo bon awal berhasil disimpan.');
   });
 }
@@ -1480,6 +1489,14 @@ function updateMonthlyChart(metric, selectedMonth) {
 }
 
 function initDashboard() {
+  const cutoffInput = document.getElementById('ledgerCutoff');
+  if (cutoffInput && !cutoffInput.value) cutoffInput.value = localDateKey();
+  if (cutoffInput) cutoffInput.onchange = renderDashboard;
+  const cutoffTodayBtn = document.getElementById('btnCutoffToday');
+  if (cutoffTodayBtn) cutoffTodayBtn.onclick = () => {
+    if (cutoffInput) cutoffInput.value = localDateKey();
+    renderDashboard();
+  };
   document.getElementById('ledgerFilter').onchange = renderPartnerDebtDashboard;
   document.getElementById('dashPartnerList').onclick = event => {
     const button = event.target.closest('[data-ledger-pay]');
@@ -1585,51 +1602,100 @@ function renderCutMixDistribution() {
 }
 
 function ledgerDateLabel(date) {
+  if (!date || Number.isNaN(Date.parse(date))) return '—';
   return new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date));
+}
+
+function getDashboardCutoff() {
+  const input = document.getElementById('ledgerCutoff');
+  const value = input && typeof input.value === 'string' ? input.value.trim() : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : localDateKey();
 }
 
 function renderPartnerDebtDashboard() {
   const today = localDateKey();
+  const cutoff = getDashboardCutoff();
+  const isLiveCutoff = cutoff === today;
   const rows = state.customers.filter(c => c.id !== 'ECR')
-    .map(c => ({c,b:PoultryCore.debtLedger(c,state.transactions,today)}))
-    .sort((left,right) => right.c.currentDebt-left.c.currentDebt);
+    .map(c => {
+      const b = PoultryCore.debtLedger(c,state.transactions,cutoff);
+      const full = isLiveCutoff ? b : PoultryCore.debtLedger(c,state.transactions,'9999-12-31');
+      return {c,b,full};
+    })
+    .sort((left,right) => isLiveCutoff ? right.c.currentDebt-left.c.currentDebt : right.b.computed-left.b.computed);
   const sum = key => rows.reduce((n,row) => n+row.b[key],0);
-  const checks = rows.filter(({b}) => b.difference || b.unallocated).length;
+  const checks = rows.filter(({b,full}) => full.difference || b.unallocated).length;
   const percent = (a,b) => b ? dashboardPercent.format(a/b) : '—';
   const metric = (key,value) => '<div><span>'+key+'</span><strong>'+value+'</strong></div>';
   const line = (key,value) => '<div><dt>'+key+'</dt><dd>'+value+'</dd></div>';
-  document.getElementById('ledgerDate').textContent = 'Buku pada perangkat ini · per '+ledgerDateLabel(today);
+
+  const daily = PoultryCore.reportTotals(state, 'today', cutoff);
+  const dailyOmzet = Math.round((daily.cashSales + daily.bon) * 100) / 100;
+  const cutoffDebtTotal = rows.reduce((n,{c,b}) => n + (isLiveCutoff ? c.currentDebt : b.computed), 0);
+  const activeDebtorsCutoff = rows.filter(({c,b}) => (isLiveCutoff ? c.currentDebt : b.computed) > 0).length;
+  const repaymentRate = percent(sum('allocated'), sum('base'));
+  document.getElementById('dailySummaryDate').textContent = 'Data transaksi perangkat · Cut-off ' + ledgerDateLabel(cutoff) + ' WIB';
+  document.getElementById('dashDailyOmzet').textContent = formatRupiah(dailyOmzet);
+  document.getElementById('dashDailyOmzetMeta').textContent =
+    'Tunai ' + formatRupiah(daily.cashSales) + ' · Bon baru ' + formatRupiah(daily.bon) + ' · ' +
+    daily.ekor.toLocaleString('id-ID') + ' ekor (' + daily.kg.toLocaleString('id-ID', {maximumFractionDigits: 2}) + ' kg)';
+  document.getElementById('dashDailyCashIn').textContent = formatRupiah(daily.cashIn);
+  document.getElementById('dashDailyCashInMeta').textContent =
+    'Tunai ' + formatRupiah(daily.cashSales) + ' · Setoran bon ' + formatRupiah(daily.cashPayments) + ' (bukan omzet baru)';
+  document.getElementById('dashDailyDebtBalance').textContent = formatRupiah(cutoffDebtTotal);
+  document.getElementById('dashDailyDebtMeta').textContent =
+    'Pelunasan ' + repaymentRate + ' · ' + activeDebtorsCutoff + ' mitra aktif';
+
+  document.getElementById('ledgerDate').textContent = 'Buku pada perangkat ini · cut-off '+ledgerDateLabel(cutoff)+' WIB';
   document.getElementById('ledgerMetrics').innerHTML =
-    metric('Sisa bon tercatat',formatRupiah(rows.reduce((n,r) => n+r.c.currentDebt,0)))+
-    metric('Pelunasan dari total tagihan',percent(sum('allocated'),sum('base')))+metric('Perlu diperiksa', checks+' mitra');
+    metric(isLiveCutoff ? 'Sisa bon tercatat' : 'Saldo piutang cut-off', formatRupiah(cutoffDebtTotal))+
+    metric('Pelunasan dari total tagihan', repaymentRate)+metric('Perlu diperiksa', checks+' mitra');
+  const dueKeys = ['Belum jatuh tempo','1–30 hari','31–60 hari','61–90 hari','>90 hari','Tanpa jatuh tempo'];
+  const dueTotals = dueKeys.map(k => rows.reduce((n,r) => n + (r.b.dueAging?.[k] || 0), 0));
   const ageKeys = ['0–30','31–60','61–90','>90','Tanpa tanggal'];
   const ageTotals = ageKeys.map(k => rows.reduce((n,r) => n + r.b.aging[k],0));
-  document.getElementById('ledgerAging').innerHTML = '<h3>Aging saldo menurut umur sejak nota</h3><p>Saldo awal tanpa tanggal dipisahkan. Rekonsiliasi diperlukan bila ada selisih buku.</p><dl>'+ageKeys.map((k,i)=>line(k === 'Tanpa tanggal' ? k : k+' hari',formatRupiah(ageTotals[i]))).join('')+'</dl>';
+  document.getElementById('ledgerAging').innerHTML =
+    '<h3>Aging piutang menurut hari terlambat (cut-off '+ledgerDateLabel(cutoff)+')</h3>'+
+    '<p>Piutang tanpa tanggal jatuh tempo ditempatkan terpisah (belum terklasifikasi), bukan diasumsikan lancar.</p>'+
+    '<dl>'+dueKeys.map((k,i)=>line(k, formatRupiah(dueTotals[i]))).join('')+'</dl>'+
+    '<h4 class="aging-subhead">Umur sejak nota terbit</h4>'+
+    '<dl>'+ageKeys.map((k,i)=>line(k === 'Tanpa tanggal' ? k : k+' hari',formatRupiah(ageTotals[i]))).join('')+'</dl>';
   const filter = document.getElementById('ledgerFilter').value || 'active';
-  const visible = rows.filter(({c,b}) => filter === 'check' ? b.difference || b.unallocated :
-    c.currentDebt || (filter === 'all' && (b.opening || b.entries.length)));
-  document.getElementById('dashPartnerList').innerHTML = visible.map(({c,b}) => {
-    const age = b.difference || b.unallocated ? 'Periksa catatan' : !c.currentDebt ? 'Sudah lunas' :
+  const visible = rows.filter(({c,b,full}) => filter === 'check' ? full.difference || b.unallocated :
+    (isLiveCutoff ? c.currentDebt : b.computed) || (filter === 'all' && (b.opening || b.entries.length)));
+  document.getElementById('dashPartnerList').innerHTML = visible.map(({c,b,full}) => {
+    const shownDebt = isLiveCutoff ? c.currentDebt : b.computed;
+    const age = full.difference || b.unallocated ? 'Periksa catatan' : !shownDebt ? 'Sudah lunas' :
       b.age === null ? 'Tanggal awal belum tercatat' : b.age+' hari';
+    const lastPayText = b.lastPayment ? ledgerDateLabel(b.lastPayment) + ' (' + formatRupiah(b.lastPaymentAmount) + ')' : 'Belum tercatat';
     const history = b.entries.map(t => '<li><span>'+ledgerDateLabel(t.date)+' · '+(t.type === 'bon' ? 'Bon baru' : 'Setoran')+'</span><strong>'+formatRupiah(t.total)+'</strong></li>').join('');
-    return '<details class="dash-disclosure"><summary><span>'+escapeHtml(c.name)+'</span><strong>'+formatRupiah(c.currentDebt)+'</strong></summary><dl>'+
-      line('Umur bon tertua tersisa',age)+line('Pembayaran terakhir',b.lastPayment ? ledgerDateLabel(b.lastPayment) : 'Belum tercatat')+
+    return '<details class="dash-disclosure"><summary><span>'+escapeHtml(c.name)+'</span><strong>'+formatRupiah(shownDebt)+'</strong></summary><dl>'+
+      line('Umur bon tertua tersisa',age)+line('Pembayaran terakhir',lastPayText)+
       line('Saldo awal + bon baru',formatRupiah(b.opening)+' + '+formatRupiah(b.billed))+line('Total setoran',formatRupiah(b.paid))+
-      line('Pelunasan dari '+formatRupiah(b.base),percent(b.allocated,b.base))+line('Saldo hasil hitung',formatRupiah(b.computed))+
-      line('Selisih buku − hasil hitung',formatRupiah(b.difference))+(b.unallocated ? line('Setoran belum teralokasi',formatRupiah(b.unallocated)) : '')+
-      line('Plafon bon',formatRupiah(c.plafon || 0))+ageKeys.map(k=>line('Aging '+k,formatRupiah(b.aging[k]))).join('')+'</dl><details><summary>Rincian nota dan lama pelunasan</summary><ul>'+ (b.invoices.map(t=>'<li><span>'+ledgerDateLabel(t.date)+' · '+escapeHtml(t.id || 'Nota')+' · '+(t.paidDate ? 'Lunas '+ledgerDateLabel(t.paidDate)+' ('+t.settlementDays+' hari)' : 'Terbuka '+t.ageDays+' hari')+'</span><strong>'+formatRupiah(t.left)+'</strong></li>').join('') || '<li>Belum ada nota bertanggal.</li>')+'</ul></details><details><summary>Riwayat bon dan setoran ('+b.entries.length+')</summary><ul>'+
+      line('Pelunasan dari '+formatRupiah(b.base),percent(b.allocated,b.base))+line('Saldo hasil hitung (cut-off)',formatRupiah(b.computed))+
+      line('Selisih buku − hasil hitung',formatRupiah(full.difference))+(b.unallocated ? line('Setoran belum teralokasi',formatRupiah(b.unallocated)) : '')+
+      line('Plafon bon',formatRupiah(c.plafon || 0))+
+      dueKeys.map(k=>line('Tempo · '+k,formatRupiah(b.dueAging?.[k] || 0))).join('')+
+      ageKeys.map(k=>line('Umur nota · '+k,formatRupiah(b.aging[k]))).join('')+
+      '</dl><details><summary>Rincian nota dan lama pelunasan</summary><ul>'+ (b.invoices.map(t=>{
+        const dueNote = t.dueDate ? ' · tempo '+ledgerDateLabel(t.dueDate) : ' · tanpa jatuh tempo';
+        const statusNote = t.paidDate
+          ? 'Lunas '+ledgerDateLabel(t.paidDate)+' ('+t.settlementDays+' hari)'
+          : 'Terbuka '+t.ageDays+' hari'+(t.overdueDays > 0 ? ' (lewat '+t.overdueDays+' hari)' : '');
+        return '<li><span>'+ledgerDateLabel(t.date)+' · '+escapeHtml(t.id || 'Nota')+dueNote+' · '+statusNote+'</span><strong>'+formatRupiah(t.left)+'</strong></li>';
+      }).join('') || '<li>Belum ada nota bertanggal.</li>')+'</ul></details><details><summary>Riwayat bon dan setoran ('+b.entries.length+')</summary><ul>'+
       (history || '<li>Belum ada transaksi bertanggal.</li>')+'</ul></details>'+
       (c.currentDebt ? '<button class="ledger-pay" data-ledger-pay="'+escapeHtml(c.id)+'">Catat pembayaran</button>' : '')+'</details>';
   }).join('') || '<p>Tidak ada pelanggan dalam pilihan ini.</p>';
-  const cash = state.transactions.filter(t => t.type === 'tunai' && t.date <= today).reduce((n,t)=>n+t.total,0);
+  const cash = state.transactions.filter(t => t.type === 'tunai' && t.date <= cutoff).reduce((n,t)=>n+t.total,0);
   const total = cash+sum('billed');
   const values = [cash,sum('settledSales'),sum('outstandingSales')];
-  const labels = ['Penjualan tunai','Bagian bon terbayar','Bagian bon tersisa'];
+  const labels = ['Penjualan tunai','Kredit terbayar (termasuk cicilan)','Sisa piutang'];
   const colors = ['#496758','#b47a36','#683021'];
   const first = total ? cash*100/total : 0;
   const second = total ? (cash+values[1])*100/total : 0;
   const fill = total ? 'conic-gradient('+colors[0]+' 0 '+first+'%, '+colors[1]+' '+first+'% '+second+'%, '+colors[2]+' '+second+'% 100%)' : '#ddd';
   document.getElementById('ledgerMix').innerHTML = '<div class="mix-layout"><i class="ledger-ring" aria-hidden="true" style="background:'+fill+'"></i><dl>'+
     values.map((v,i)=>line('<i style="background:'+colors[i]+'"></i>'+labels[i],formatRupiah(v)+' · '+percent(v,total))).join('')+
-    '</dl></div><p>Total penjualan perangkat '+formatRupiah(total)+'. Setoran melunasi saldo awal dahulu, lalu bon tertua. Tingkat pelunasan membagi setoran teralokasi dengan saldo awal ditambah bon baru. Diagram hanya mencakup penjualan tercatat.</p>';
+    '</dl></div><p>Total omzet perangkat hingga cut-off '+ledgerDateLabel(cutoff)+': '+formatRupiah(total)+' (tingkat pelunasan '+repaymentRate+'). Setoran melunasi saldo awal dahulu, lalu bon tertua. Segmen kredit terbayar mencakup cicilan parsial untuk nota pada perangkat.</p>';
 }

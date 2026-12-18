@@ -95,3 +95,28 @@ test('nomor WhatsApp hanya dibuka bila format valid', () => {
   assert.equal(core.normalizePhone('-'), '');
   assert.equal(core.normalizePhone('123'), '');
 });
+
+test('debtLedger mengelompokkan aging jatuh tempo, piutang tanpa tempo, dan lama pelunasan sesuai 4.7', () => {
+  const customer = {id: 'P-01', name: 'Mitra P-01', initialDebt: 50000, currentDebt: 350000};
+  const transactions = [
+    {id: 'N-1', customerId: 'P-01', date: '2026-09-01', dueDate: '2026-09-08', type: 'bon', total: 250000},
+    {id: 'N-2', customerId: 'P-01', date: '2026-09-15', dueDate: '2026-09-30', type: 'bon', total: 250000},
+    {id: 'PAY-1', customerId: 'P-01', date: '2026-09-20', type: 'cicilan_masuk', total: 200000}
+  ];
+  const ledger = core.debtLedger(customer, transactions, '2026-09-28');
+  assert.equal(ledger.computed, 350000);
+  assert.equal(ledger.difference, 0);
+  assert.equal(ledger.lastPayment, '2026-09-20');
+  assert.equal(ledger.lastPaymentAmount, 200000);
+  assert.equal(ledger.dueAging['Tanpa jatuh tempo'], 0);
+  assert.equal(ledger.dueAging['1–30 hari'], 100000);
+  assert.equal(ledger.dueAging['Belum jatuh tempo'], 250000);
+  assert.equal(ledger.invoices[0].overdueDays, 20);
+  assert.equal(ledger.invoices[1].overdueDays, 0);
+
+  const noDueCustomer = {id: 'P-02', name: 'Mitra P-02', initialDebt: 100000, currentDebt: 200000};
+  const noDueLedger = core.debtLedger(noDueCustomer, [
+    {id: 'N-3', customerId: 'P-02', date: '2026-09-05', type: 'bon', total: 100000}
+  ], '2026-09-28');
+  assert.equal(noDueLedger.dueAging['Tanpa jatuh tempo'], 200000);
+});
